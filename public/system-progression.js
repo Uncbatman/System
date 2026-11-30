@@ -152,14 +152,13 @@
     return (system?.events || []).filter(event => event.active !== false && Number.isFinite(Date.parse(event.at)) && Date.parse(event.at) >= floor);
   }
 
-  function scores(system, config = {}) {
+  function scores(system, config = {}, mind = null) {
     const points = config.statPoints || {};
-    const totals = { strength: 0, intellect: 0, influence: 0, wealth: 0 };
-    const lastMovedAt = { strength: null, intellect: null, influence: null, wealth: null };
+    const totals = { strength: 0, intellect: 0 };
+    const lastMovedAt = { strength: null, intellect: null };
     let totalKsh = 0, lastIncomeAt = null;
-    const replyOwners = new Set();
     const award = (stat, value, at) => {
-      if (!stat || !Number.isFinite(value) || value <= 0) return;
+      if (!stat || !Object.prototype.hasOwnProperty.call(totals, stat) || !Number.isFinite(value) || value <= 0) return;
       totals[stat] += value;
       const time = Date.parse(at);
       if (!lastMovedAt[stat] || time > Date.parse(lastMovedAt[stat])) lastMovedAt[stat] = at;
@@ -170,31 +169,17 @@
           if (event.key === 'r') award('intellect', points.readingQuest || 0, event.at);
           if (event.key === 'l') award('intellect', points.learningQuest || 0, event.at);
           if (event.key === 'w') award('strength', points.strengthWorkout || 0, event.at);
-          if (event.key === 'a') award('strength', points.bonusWorkout || 0, event.at);
-          if (event.key === 'o') award('influence', points.outreachQuest || 0, event.at);
           break;
         case 'extraWorkout': award('strength', points.strengthWorkout || 0, event.at); break;
-        case 'siteSent': award('influence', points.siteSent || 0, event.at); break;
-        case 'ownerReply': {
-          const owner = String(event.ownerKey || event.id).trim().toLowerCase();
-          if (!replyOwners.has(owner)) {
-            replyOwners.add(owner);
-            award('influence', points.ownerReply || 0, event.at);
-          }
-          break;
-        }
+        case 'chapterCleared': award('intellect', points.chapterCleared || 20, event.at); break;
+        case 'fieldTest': award('intellect', points.fieldTest || 40, event.at); break;
         case 'gateClear':
-          if (['strength', 'intellect', 'influence', 'wealth'].includes(event.stat)) award(event.stat, points.gateClear || 0, event.at);
+          if (['strength', 'intellect'].includes(event.stat)) award(event.stat, points.gateClear || 0, event.at);
           break;
-        case 'testimonial': award('influence', points.testimonial || 0, event.at); break;
-        case 'quoteSent': award('influence', points.priceQuote || 0, event.at); break;
         case 'bookFinished': award('intellect', points.bookFinished || 0, event.at); break;
-        case 'siteSold': award('wealth', points.paidSite || 0, event.at); break;
         case 'readingSession': award('intellect', (points.readingSession || 0) * Math.max(0, Number(event.pages) || 0), event.at); break;
-        case 'outreachMessages': award('influence', (points.outreachMessage || 0) * Math.max(0, Number(event.count) || 0), event.at); break;
         case 'ideaApplied':
           award('intellect', points.readingApplication || 0, event.at);
-          award('influence', points.outreachMessage || 0, event.at);
           break;
         case 'income':
           totalKsh += Math.max(0, Number(event.amount) || 0);
@@ -203,17 +188,25 @@
         default: break;
       }
     }
-    award('wealth', totalKsh / Math.max(1, points.kshPerWealthPoint || 100), lastIncomeAt);
-    return { totals, totalKsh, lastMovedAt };
+    // Mind Gym XP is converted on every score from its own id-keyed ledger. Because the
+    // ledger is the single source and the points are never stored as events, a sync merge
+    // (union by id) or a restore can only ever produce the same total, never twice.
+    const mindEntries = mind && typeof mind.ledger === 'object' && mind.ledger ? Object.values(mind.ledger) : [];
+    const mindRate = Math.max(1, Number(points.mindXpPerIntellectPoint) || 5);
+    let mindXp = 0, mindAt = null;
+    for (const entry of mindEntries) {
+      mindXp += Math.max(0, Number(entry?.xp) || 0);
+      const at = Number(entry?.at);
+      if (Number.isFinite(at) && (!mindAt || at > mindAt)) mindAt = at;
+    }
+    if (mindXp > 0) award('intellect', mindXp / mindRate, mindAt ? new Date(mindAt).toISOString() : null);
+    return { totals, totalKsh, lastMovedAt, mindXp };
   }
 
   function titleList(system, websites = [], longestStreak = 0) {
     const events = activeEvents(system);
     const titles = [];
-    if (events.some(event => event.kind === 'ownerReply')) titles.push('First Reply');
-    if (events.some(event => event.kind === 'siteSold')) titles.push('First Sale');
     if (longestStreak >= 7) titles.push('7 Days Unbroken');
-    if (websites.length >= 10) titles.push('10 Sites Built');
     if (system?.fastClimber) titles.push('Fast climber');
     return titles;
   }

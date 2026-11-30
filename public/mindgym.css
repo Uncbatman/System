@@ -1,0 +1,11 @@
+/* Mind Gym: reuses the System palette from index.html (variables --bl, --ln, --dm, --tx). */
+.mg-k{font-size:11px;letter-spacing:2px;color:var(--dm);margin-bottom:6px}
+.mg-lvl{font-size:26px;font-weight:700;color:var(--tx)}
+.mg-steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.mg-step{background:none;border:1px solid var(--ln);border-radius:4px;color:var(--dm);font:600 13px system-ui,sans-serif;padding:8px 10px;min-height:38px}
+.mg-step.d{color:var(--tx)}
+.mg-step.on{border-color:var(--bl);color:var(--bl)}
+.mg-step:disabled{opacity:.4}
+.mg-ta{width:100%;background:#08111f;color:var(--tx);border:1px solid var(--ln);border-radius:4px;padding:11px;font:inherit;font-size:16px;line-height:1.4;resize:vertical}
+.pn.mg .bar i{box-shadow:none}
+button[disabled].b{opacity:.45}

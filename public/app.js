@@ -1,48 +1,67 @@
 /* Program settings and local state */
-const CFG=window.DAILY_QUEST_CONFIG||{},DAYS=Math.max(1,+CFG.durationDays||90),KEY='sys90',ST={r:'Reading',l:'Learning',w:'Strength',o:'Influence',a:'Bonus workout',b:'Gate'},TP=CFG.learningTopics||['Sales','Psychology','Wealth'];
+const CFG=window.DAILY_QUEST_CONFIG||{},DAYS=Math.max(1,+CFG.durationDays||90),KEY='sys90',ST={w:'Strength',m:'Mind Gym'};
 const parseStart=value=>{const [y,m,d]=value.split('-').map(Number);return new Date(y,m-1,d)};
 let START;
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-S=S||{link:'',d:{1:{r:1,l:1,w:1},2:{r:1,l:1,w:1,o:1}},p:{2:1}};S.startDate=S.startDate||CFG.startDate||'2026-10-24';START=parseStart(S.startDate);
-const fix=()=>{for(const k of['c','s','n','p','d','v','lib','rd'])S[k]=S[k]||{};if(!Array.isArray(S.websites))S.websites=[]};fix();
+S=S||{link:'',d:{},p:{}};S.startDate=S.startDate||CFG.startDate;
+/* One-time migration when a saved install has a different cycle start. */
+if(S.startDate!==CFG.startDate&&S.cycleMigrationChoice!=='confirmed'&&S.cycleMigrationChoice!=='declined'){
+ if(confirm('Start the new cycle on 1 Dec? Your old progress is saved as a backup first.')){
+  try{
+   if(!saveSafetyCopy())throw new Error('Could not save the safety copy');
+   const kept={link:S.link||'',lib:S.lib||{},rd:{},websites:Array.isArray(S.websites)?S.websites:[],startDate:CFG.startDate};
+   S=kept;S.cycleMigrationChoice='confirmed';
+  }catch(e){toast('Could not save the safety copy. The old cycle was kept.')}
+ }else{
+  S.cycleMigrationChoice='declined';
+ }
+}
+START=parseStart(S.startDate);
+const fix=()=>{for(const k of['c','s','n','p','d','v','lib','rd','pu'])S[k]=S[k]||{};if(!Array.isArray(S.websites))S.websites=[]};fix();
 let U=null,SM='',tm,V='s',open=null,ed=null,W_SCREEN='list',W_SELECTED=null,W_FILTER=false,W_IMAGE=null,W_PREVIEW='',W_SAVING=false;
 let SYS=null,INTRO_ACTIVE=true,INTRO_TIMER=null;
 const n=new Date(),dd=d=>new Date(START.getFullYear(),START.getMonth(),START.getDate()+d-1),dow=d=>dd(d).getDay();
 const currentDay=()=>Math.min(DAYS,Math.max(1,Math.floor((new Date(n.getFullYear(),n.getMonth(),n.getDate())-START)/864e5)+1));let today=currentDay(),sel=today;
-const rest=d=>(CFG.restWeekdays||[6]).includes(dow(d)),wd=d=>(CFG.strengthWeekdays||[1,3,5]).includes(dow(d)),boss=d=>d%(CFG.bossEveryDays||15)==0;
-const keys=d=>rest(d)?[]:['r','l'].concat(wd(d)?['w']:[],['o'],boss(d)?['b']:[]);
+const rest=d=>(CFG.restWeekdays||[6]).includes(dow(d)),wd=d=>!rest(d);
+const keys=d=>rest(d)?[]:['w','m'];
 const done=(d,k)=>!!(S.d[d]&&S.d[d][k]),cnt=d=>keys(d).filter(k=>done(d,k)).length,full=d=>!!S.s[d]||cnt(d)==keys(d).length;
 const pT=d=>d<=14?5:d<=28?10:d<=42?15:20,mT=d=>Math.min(15+Math.floor((d-1)/10)*5,45);
 const wi=d=>{let c=0;for(let i=1;i<d;i++)if(wd(i))c++;return c%2?'B':'A'};
 const BOSS=['Complete a 20 minute training session with no breaks','Finish a full chapter and write 3 lessons','Book a call with a new lead','Beat your best reps in every move','Teach someone what you learned','Beat your own record in every area'];
 let PQ=null;const pDay=d=>PQ&&PQ.days?PQ.days.find(x=>x.day==d):null,pCard=d=>{const p=pDay(d);return p&&p.card&&PQ&&PQ.cards?PQ.cards.find(x=>x.id==p.card):null};
 function txt(d,k){const rd=Math.min(3+Math.floor((d-1)/21),5);
- if(k=='r')return'Read '+pT(d)+' pages';if(k=='l'){const c=pCard(d);return c?'Learn: '+esc(c.title)+' · read the card, then try it today (about '+mT(d)+' min)':'Learn '+TP[(d-1)%3]+' (about '+mT(d)+' min) · then pick one thing to try today'}
  if(k=='w')return wi(d)=='A'?'Workout A, '+rd+' rounds: push-ups, pull-ups, squats, hollow hold':'Workout B, '+rd+' rounds: archer push-ups, hanging rows, split squats, leg raises';
- if(k=='o'){const p=pDay(d);return p?esc(p.influence)+' [BASELINE] Message '+(CFG.outreachMessagesPerDay||5)+' owners.':(CFG.businessTaskText||'Business leads reach out.')}if(k=='a')return'Any strength session you choose. Log your total reps.';const tasks=CFG.bossTasks||BOSS;return'GATE BOSS: '+tasks[(d/(CFG.bossEveryDays||15)-1)%tasks.length]}
+ if(k=='m')return`Mind Gym: earn ${CFG.mindReadingPagesPerDay||15} reading pages and answer ${CFG.mindAnswersPerDay||5} questions or reviews today`;
+ return'Complete your Strength and Mind Gym quests'}
 /* Existing progression and scoring rules */
 const xp=(d,k)=>{if(!done(d,k))return 0;const v=(S.v[d]||{})[k];let x;
- if(k=='r')x=5+(v?v.p||0:5);else if(k=='l')x=5+Math.floor((v?v.m||0:15)/3);else if(k=='w')x=10+Math.floor((v?v.n||0:0)/4);
- else if(k=='o')x=v?5+3*(v.f||0)+5*(v.c||0)+Math.floor((v.$||0)/500):10;else if(k=='a')x=15+Math.floor((v?v.n||0:0)/4);else x=30;
+ if(k=='w')x=10+Math.floor((v?v.n||0:0)/4);
+ else if(k=='m')x=0;
+ else x=0;
  x=Math.min(x,120);return x+(S.c[d+k]?x:0)};
-function stats(){const s={r:0,l:0,w:0,o:0},M={r:'r',l:'l',w:'w',o:'o',a:'w'};let t=0;
- for(let d=1;d<=DAYS;d++){for(const k of'rlwoab'){const x=xp(d,k);if(M[k])s[M[k]]+=x;t+=x}if(d>1&&d<=today&&full(d)&&!full(d-1))t+=20}
- for(let b=0;b<Math.ceil(DAYS/7);b++){let c=0;for(let d=b*7+1;d<=b*7+7&&d<=DAYS;d++){if(done(d,'w'))c++;if(done(d,'a'))c++}if(c>=3){const x=20+(c-3)*10;t+=x;s.w+=x}}
- return{s,t}}
+function stats(){
+ const s={w:0,m:0},mindXp=Object.values(S.mind?.ledger||{}).reduce((n,e)=>n+(Number(e?.xp)||0),0);
+ let t=mindXp;
+ for(let d=1;d<=DAYS;d++){
+  for(const k of'wm'){const x=xp(d,k);if(k==='w')s.w+=x;if(k==='m')s.m+=x;t+=x}
+  if(d>1&&d<=today&&full(d)&&!full(d-1))t+=20;
+ }
+ return{s,t};
+}
 const lv=t=>1+Math.floor(Math.sqrt(t/40)),sl=x=>1+Math.floor(Math.sqrt(x/25)),pct=t=>{const l=lv(t),a=40*(l-1)**2,b=40*l*l;return(t-a)/(b-a)*100};
-const RANKS=[['E',1],['D',4],['C',7],['B',10],['A',13],['S',16]],TITLES=[[1,'Awakened'],[7,'Consistent'],[21,'Relentless'],[45,'Gate Breaker'],[DAYS,'Shadow Monarch']];
+const RANKS=[['E',1],['D',4],['C',7],['B',10],['A',13],['S',16]],TITLES=[[1,'Awakened'],[7,'Consistent'],[21,'Relentless'],[45,'Disciplined'],[DAYS,'Shadow Monarch']];
 const rk=L=>RANKS.filter(r=>L>=r[1]).pop()[0],esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const fd=()=>[...Array(DAYS)].filter((_,i)=>i+1<=today&&!rest(i+1)&&full(i+1)).length;
 function streak(){let s=0,d=full(today)?today:today-1;for(;d>=1&&full(d);d--)s++;return s}
 const real=()=>{let c=0;for(let d=1;d<=today;d++)if(keys(d).length&&cnt(d)==keys(d).length)c++;return c};
 const shields=()=>Math.floor(real()/7)-Object.keys(S.s).filter(k=>S.s[k]).length;
 const bn=(m,ok)=>`<div class="pn bn${ok?' ok':''}">${m}</div>`,gh='background:none;color:var(--dm);border:1px solid var(--ln)';
-const penNeed=d=>d>1&&d<=today&&!full(d-1)&&!rest(d-1);
+const penNeed=d=>d>1&&d<=today&&!rest(d)&&!full(d);
 const sm=(d,k)=>{const v=(S.v[d]||{})[k],nt=(S.n[d]||{})[k];if(!v)return'';
- return(k=='r'?v.p+' pages':k=='l'?v.m+' minutes':k=='o'?v.f+' leads, '+v.c+' calls'+(v.m?', '+v.m+' owner messages':'')+', KES '+v.$:v.n?v.n+' reps':'')+(nt?'. '+esc(nt):'')};
+ return(k=='w'?v.n?(v.n+' reps'):'Done':k=='m'?'Reading + questions complete':'')+(nt?'. '+esc(nt):'')};
 // Presentation only: reuse recorded task XP and the existing level curve.
 function shadowLevel(day){let earned=0;
- for(let d=day;d<=today;d++)for(const k of'rlwoab')earned+=xp(d,k);
+ for(let d=day;d<=today;d++)for(const k of'wm')earned+=xp(d,k);
  return lv(earned)}
 const ring=d=>{const K=keys(d).length,p=K?cnt(d)/K:1,f=full(d);return`<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="${f?'#4fc3ff22':'none'}" stroke="#0f2742" stroke-width="3"/><circle cx="18" cy="18" r="14" fill="none" stroke="#4fc3ff" stroke-width="3" stroke-linecap="round" stroke-dasharray="${88*p} 88" transform="rotate(-90 18 18)"/></svg>`};
 function toast(m,u){if(m==='[QUEST COMPLETE] Arise.')m='[QUEST COMPLETE] Daily set cleared.';const e=document.createElement('div');e.className='pn msg';e.textContent=m;if(u){e.style.animationDuration='6s';const x=document.createElement('button');x.className='b';x.style.marginLeft='10px';x.textContent='Undo';x.dataset.u=u;e.append(x)}document.body.append(e);setTimeout(()=>e.remove(),u?6000:2600)}
@@ -74,7 +93,7 @@ function websitesView(){
   return `<section class="websites-page"><div class="row sp website-heading"><button class="website-back" data-site-back aria-label="Back to websites">‹</button><div><div class="website-kicker">${esc(websiteDate(site.createdAt))}</div><h1>${esc(site.name)}</h1></div><span class="website-status">${esc(site.status)}</span></div><img class="website-detail-image" src="${esc(site.image)}" alt="Screenshot of ${esc(site.name)}"><a class="website-live-link" href="${esc(websiteUrl(site.url)?.href||'#')}" target="_blank" rel="noopener noreferrer">Open live site ↗</a><div class="website-status-row" role="group" aria-label="Website status">${WEBSITE_STATES.map((state,i)=>`<button class="website-status-button ${i===active?'current':''} ${i<active?'passed':''}" data-site-status="${i}" aria-pressed="${i===active}">${state}</button>`).join('')}</div><div class="website-sent-date">${site.sentAt?`Sent · ${esc(websiteDate(site.sentAt))}`:'Status starts at Built'}</div><label class="website-label" for="siteNote">Note <span>optional</span></label><textarea id="siteNote" class="website-note" maxlength="1000" placeholder="Add a note">${esc(site.note||'')}</textarea><button class="website-action website-note-save" data-site-note>Save note</button></section>`
  }
  const rows=(W_FILTER?websiteFollowups():sites);
- return `<section class="websites-page"><div class="website-kicker">SYSTEM · OUTREACH LOG</div><h1 class="website-title">Websites</h1><div class="website-counts ${stats.sold?'with-sold':''}" aria-label="Website totals"><div><strong>${stats.built}</strong><span>BUILT</span></div><div><strong>${stats.sent}</strong><span>SENT</span></div><div><strong>${stats.replied}</strong><span>REPLIED</span></div>${stats.sold?`<div><strong>${stats.sold}</strong><span>SOLD</span></div>`:''}</div>${U?'':`<button class="website-sync-hint" data-v="s">Sign in from Status to sync Websites to your Google account</button>`}${waiting?`<button class="website-followup ${W_FILTER?'selected':''}" data-site-filter>${waiting} site${waiting===1?'':'s'} waiting on follow-up</button>`:''}${W_FILTER?`<div class="website-filter-label">FOLLOW-UP QUEUE <button data-site-filter>Show all</button></div>`:''}<div class="website-list">${rows.map(site=>`<button class="website-row" data-site="${esc(site.id)}"><img class="website-thumb" src="${esc(site.image)}" alt=""><span class="website-row-copy"><strong>${esc(site.name)}</strong><span>${esc(websiteUrl(site.url)?.hostname||site.url)}</span></span><span class="website-row-status">${esc(site.status)}</span><span class="website-row-arrow">›</span></button>`).join('')}${rows.length?'':`<div class="website-empty">${W_FILTER?'No sites are waiting on follow-up.':'No websites tracked yet.'}<br><span>Add the first one when it is built.</span></div>`}</div><button class="website-fab" data-site-add aria-label="Add a website">+</button></section>`
+ return ` <section class="websites-page"><div class="website-kicker">SYSTEM · WEBSITE TRACKER</div><h1 class="website-title">Websites</h1><div class="website-counts ${stats.sold?'with-sold':''}" aria-label="Website totals"><div><strong>${stats.built}</strong><span>BUILT</span></div><div><strong>${stats.sent}</strong><span>SENT</span></div><div><strong>${stats.replied}</strong><span>REPLIED</span></div>${stats.sold?`<div><strong>${stats.sold}</strong><span>SOLD</span></div>`:''}</div>${U?'':`<button class="website-sync-hint" data-v="s">Sign in from Status to sync Websites to your Google account</button>`}${waiting?`<button class="website-followup ${W_FILTER?'selected':''}" data-site-filter>${waiting} site${waiting===1?'':'s'} waiting on follow-up</button>`:''}${W_FILTER?`<div class="website-filter-label">FOLLOW-UP QUEUE <button data-site-filter>Show all</button></div>`:''}<div class="website-list">${rows.map(site=>`<button class="website-row" data-site="${esc(site.id)}"><img class="website-thumb" src="${esc(site.image)}" alt=""><span class="website-row-copy"><strong>${esc(site.name)}</strong><span>${esc(websiteUrl(site.url)?.hostname||site.url)}</span></span><span class="website-row-status">${esc(site.status)}</span><span class="website-row-arrow">›</span></button>`).join('')}${rows.length?'':`<div class="website-empty">${W_FILTER?'No sites are waiting on follow-up.':'No websites tracked yet.'}<br><span>Add the first one when it is built.</span></div>`}</div><button class="website-fab" data-site-add aria-label="Add a website">+</button></section>`
 }
 async function compressWebsiteImage(file){
  if(!file||!String(file.type||'').startsWith('image/'))throw Error('Choose an image file');
@@ -109,35 +128,48 @@ async function saveWebsite(){
 const todaySaveLabel=()=>{if(navigator.onLine===false)return'OFFLINE · SAVED HERE';if(!U)return'SAVED ON DEVICE';if(/syncing/i.test(SM))return'SYNCING · SAVED HERE';if(/failed/i.test(SM))return'SYNC ISSUE · SAVED HERE';if(/synced|saved to your account|loaded from your account/i.test(SM))return'SYNCED';return'SAVED ON DEVICE'};
 const hd=d=>{const total=keys(d).length,cleared=cnt(d),progress=total?Math.round(cleared/total*100):0,isToday=d==today,date=dd(d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});return`<section class="pn today-head"><div class="row sp"><div><div class="today-kicker">${isToday?'TODAY':'DAY '+d}</div><h1>Daily quests</h1></div><span class="sub">${date}</span></div><div class="row sp today-count"><span>${total?cleared+' of '+total+' complete':'No quests scheduled'}</span><span>${isToday?todaySaveLabel():'VIEW ONLY · DAY '+d+'/'+DAYS}</span></div>${total?`<div class="today-progress" role="progressbar" aria-label="Daily quest progress" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${cleared}"><i style="width:${progress}%"></i></div>`:''}</section>`};
 function form(k){const d=today,i=(id,ph,val,ty)=>`<label class="activity-field"><span>${esc(ph)}</span><input id="${id}" aria-label="${esc(ph)}" ${ty?`type="text" maxlength="100"`:`type="number" inputmode="numeric" min="0"`} value="${esc(val)}"></label>`;let f='';
- if(k=='r')f=(rdToday()?`<div class="sub">${rdToday()} pages counted from your Library today</div>`:'')+i('f1','Pages read',rdToday()||pT(d))+i('f2','Your one-line takeaway','',1)+(S.link?`<a class="lk" href="${esc(S.link)}" target="_blank" rel="noopener">Open your book</a>`:'');
- if(k=='l'){const c=pCard(d);f=(c?`<div class="sub"><strong>${esc(c.title)}</strong><br>${esc(c.idea)}<br><b>Try today:</b> ${esc(c.tryToday)}</div>`:'')+i('f1',c?'Minutes spent (learning + trying it)':'Minutes spent',mT(d))+i('f2',c?'One-line takeaway after trying it':'One-line takeaway + what you will try today','',1)}
- if(k=='w'||k=='a')f=i('f1','Total reps (or seconds of holds)','');
- if(k=='o'){const p=pDay(d);f=i('f1','New leads found','')+i('f2','Calls made','')+i('f3','Money made (KES)','')+(p?i('f4',`Owner messages sent (${CFG.outreachMessagesPerDay||5} required)`,''):'')}
+ if(k=='w')f=i('f1','Total reps (or seconds of holds)','');
+ if(k=='m')f='';
  return`<div class="pn"><h2>${ST[k]}</h2><div class="sub" style="margin-bottom:8px">${txt(d,k)}</div><div style="display:grid;gap:8px">${f}</div><div class="row" style="margin-top:10px"><button class="b" data-c="${k}">Complete</button><button class="b" style="${gh}" data-x="1">Cancel</button></div></div>`}
-const taskPreview=(d,k)=>{if(k=='o'&&pDay(d))return`Daily drill · ${CFG.outreachMessagesPerDay||5} owner messages`;if(k=='w')return`Workout ${wi(d)} · ${Math.min(3+Math.floor((d-1)/21),5)} rounds`;if(k=='b')return'Gate challenge';return txt(d,k)};
+const taskPreview=(d,k)=>{if(k=='w')return`Complete one Strength workout · ${Math.min(3+Math.floor((d-1)/21),5)} rounds`;if(k=='m')return'Mind Gym: read and answer questions today';return txt(d,k)};
 const qb=k=>`<button class="t today-quest" data-o="${k}"><span class="bx"></span><span class="tt"><span class="tg">${ST[k]}</span><br>${taskPreview(today,k)}</span><span class="today-chevron" aria-hidden="true">›</span></button>`;
 const doneRow=(d,k)=>`<div class="t today-quest d"><span class="bx">&#10003;</span><span class="tt"><span class="tg">${ST[k]}</span><br>${sm(d,k)||'Completed'}</span><span class="today-done-label">DONE</span></div>`;
-function lvScreen(s,t,L){const xt=keys(today).concat(['a']).reduce((a,k)=>a+xp(today,k),0),risenLevel=shadowLevel(today);
+function lvScreen(s,t,L){const xt=keys(today).reduce((a,k)=>a+xp(today,k),0),risenLevel=shadowLevel(today);
  let o=hd(today)+`<section class="pn today-reveal" aria-labelledby="today-reveal-title"><div class="today-reveal-top"><div><div class="today-kicker">DAY ${today} COMPLETE</div><h1 id="today-reveal-title">Daily set complete</h1><div class="sub">+${xt} XP · Level ${L} · Rank ${rk(L)}</div></div><div class="today-reveal-shadow" aria-hidden="true">${shadow(true,risenLevel)}</div></div><div class="sub">Recorded actions remain in your day log.</div></section><section class="today-completed" aria-label="Completed daily quests">${keys(today).map(k=>doneRow(today,k)).join('')}</section>`;
- return o+`<div class="today-after">${done(today,'a')?'':`<button class="today-link" data-o="a">Optional workout (+XP)</button>`}<div class="today-reopen">Reopen: ${keys(today).map(k=>`<button class="today-link" data-u="${k}">${ST[k]}</button>`).join('')}</div></div>`}
-function rv(b){if(b<0)return'';const a=b*7+1,z=Math.min(b*7+7,today);if(a>today)return'';let f=0,K=0,p=0,m=0,w=0,ld=0,c=0,msg=0,$=0;
- for(let d=a;d<=z;d++){if(!rest(d)){K++;if(full(d))f++}const v=S.v[d]||{};if(v.r)p+=v.r.p||0;if(v.l)m+=v.l.m||0;if(done(d,'w'))w++;if(done(d,'a'))w++;if(v.o){ld+=v.o.f||0;c+=v.o.c||0;msg+=v.o.m||0;$+=v.o.$||0}}
+ return o+`<div class="today-after"><div class="today-reopen">Reopen: ${keys(today).map(k=>`<button class="today-link" data-u="${k}">${ST[k]}</button>`).join('')}</div></div>`}
+function rv(b){if(b<0)return'';const a=b*7+1,z=Math.min(b*7+7,today);if(a>today)return'';let f=0,K=0,w=0,mind=0;
+ for(let d=a;d<=z;d++){if(!rest(d)){K++;if(full(d))f++}if(done(d,'w'))w++;if(done(d,'m'))mind++}
  const R=(x,y)=>`<div class="row sp"><span>${x}</span><span>${y}</span></div>`;
- return`<div class="pn"><h2>${b==Math.floor((today-1)/7)?'This week':'Last week'} (days ${a} to ${z})</h2>${R('Days cleared',f+' of '+K)}${R('Pages read',p)}${R('Minutes learned',m)}${R('Workouts',w+' (3 earns a bonus)')}${R('Leads, calls',ld+', '+c)}${R('Owner messages',msg)}${R('Money made','KES '+$)}</div>`}
+ return`<div class="pn"><h2>${b==Math.floor((today-1)/7)?'This week':'Last week'} (days ${a} to ${z})</h2>${R('Days cleared',f+' of '+K)}${R('Strength workouts',w)}${R('Mind Gym days',mind)}</div>`}
 /* Quest, status, library and army rendering */
-function legacyStatusHtml(){const {s,t}=stats(),L=lv(t),dn=fd(),tt=TITLES.filter(x=>dn>=x[0]).pop();let q=0,l=0,w=0,ld=0,c=0,msg=0,$=0,pg=0;
-  for(let d=1;d<=DAYS;d++){const v=S.v[d]||{};if(v.r)pg+=v.r.p||0;if(v.o){ld+=v.o.f||0;c+=v.o.c||0;msg+=v.o.m||0;$+=v.o.$||0}if(done(d,'w'))w++;if(done(d,'a'))w++}
-  let o=`<div class="pn"><h1>[STATUS]</h1><div class="row sp" style="margin-top:10px"><div><div class="sub">Level</div><div class="big">${L}</div></div><div><div class="sub">Rank</div><div class="rk">${rk(L)}</div></div><div style="text-align:right"><div class="sub">Title</div><div>${tt?tt[1]:'Unawakened'}</div><div class="sub">Streak ${streak()} days</div></div></div><div class="bar" style="margin-top:10px"><i style="width:${pct(t)}%"></i></div><div class="sub">${t} XP</div></div><div class="pn"><h2>Stats</h2>`;
-  for(const k of'rlwo')o+=`<div class="row sp"><span>${ST[k]}</span><span>Lv ${sl(s[k])}</span></div><div class="bar" style="margin:4px 0 10px"><i style="width:${(s[k]%25)*4}%"></i></div>`;
-  o+=`</div><div class="pn"><h2>Totals</h2><div class="row sp"><span>Pages read</span><span>${pg}</span></div><div class="row sp"><span>Workouts</span><span>${w}</span></div><div class="row sp"><span>Leads found</span><span>${ld}</span></div><div class="row sp"><span>Calls made</span><span>${c}</span></div><div class="row sp"><span>Owner messages</span><span>${msg}</span></div><div class="row sp"><span>Money made</span><span>KES ${$}</span></div></div>`;
-  const b=Math.floor((today-1)/7);o+=rv(b)+rv(b-1);
-  o+=`<div class="pn"><h2>Program setup</h2><div class="sub" style="margin-bottom:8px">Change the cycle start date. Day-numbered logs stay intact but their calendar dates move.</div><div class="row"><input id="programStart" type="date" value="${esc(S.startDate||CFG.startDate)}"><button class="b" id="saveStart">Save date</button></div><div class="sub" style="margin-top:8px">Weekly schedule, duration, learning topics, and boss cadence are in <code>program-config.js</code>.</div></div><div class="pn"><h2>Progress backup</h2><div class="sub" style="margin-bottom:8px">Export or restore progress anytime. TXT imports add recognized completed activities. PDF files stay on this device and are not included in backups.</div><div class="row"><button class="b" id="exportBackup">Export JSON</button><button class="b" style="${gh}" id="importBackup">Import JSON/TXT</button></div><div class="row" style="margin-top:8px"><button class="b" style="${gh}" id="restoreSafety" ${localStorage.getItem('sys90_before_import')||localStorage.getItem('sys90_autosave')?'':'disabled'}>Restore last safety copy</button></div></div><div class="pn"><h2>Account</h2>${U?`<div class="sub">${esc(U.email)}</div><div class="sub" style="margin:4px 0 8px">${SM||'Signed in'}</div><div class="row"><button class="b" id="sv">Save progress</button><button class="b" id="so" style="${gh}">Sign out</button></div>`:`<div class="sub" style="margin-bottom:8px">Sign in online to sync. Activity tracking works offline and saves on this device.</div><button class="b" id="si">Sign in with Google</button><div class="sub" style="margin-top:6px">${SM}</div>`}</div><div class="pn"><h2>Book link</h2><div class="row"><input id="lk" type="url" placeholder="https://" value="${esc(S.link||'')}"><button class="b" id="sl">Save</button></div></div>`;
-  return o;}
+function legacyStatusHtml(){const {s,t}=stats(),L=lv(t),dn=fd(),tt=TITLES.filter(x=>dn>=x[0]).pop();let w=0;
+ for(let d=1;d<=DAYS;d++)if(done(d,'w'))w++;
+ let o=`<div class="pn"><h1>[STATUS]</h1><div class="row sp" style="margin-top:10px"><div><div class="sub">Level</div><div class="big">${L}</div></div><div><div class="sub">Rank</div><div class="rk">${rk(L)}</div></div><div style="text-align:right"><div class="sub">Title</div><div>${tt?tt[1]:'Unawakened'}</div><div class="sub">Streak ${streak()} days</div></div></div><div class="bar" style="margin-top:10px"><i style="width:${pct(t)}%"></i></div><div class="sub">${t} XP</div></div><div class="pn"><h2>Stats</h2><div class="row sp"><span>Strength</span><span>Lv ${sl(s.w)}</span></div><div class="bar" style="margin:4px 0 10px"><i style="width:${(s.w%25)*4}%"></i></div><div class="row sp"><span>Intellect</span><span>Lv ${sl(s.m)}</span></div><div class="bar" style="margin:4px 0 10px"><i style="width:${(s.m%25)*4}%"></i></div></div><div class="pn"><h2>Totals</h2><div class="row sp"><span>Strength workouts</span><span>${w}</span></div><div class="row sp"><span>Mind XP</span><span>${Object.values(S.mind?.ledger||{}).reduce((n,e)=>n+(Number(e?.xp)||0),0)}</span></div></div>`;
+ const b=Math.floor((today-1)/7);o+=rv(b)+rv(b-1);
+ o+=`<div class="pn"><h2>Program setup</h2><div class="sub" style="margin-bottom:8px">Change the cycle start date. Day-numbered logs stay intact but their calendar dates move.</div><div class="row"><input id="programStart" type="date" value="${esc(S.startDate||CFG.startDate)}"><button class="b" id="saveStart">Save date</button></div></div><div class="pn"><h2>Progress backup</h2><div class="sub" style="margin-bottom:8px">Export or restore progress anytime. PDF files stay on this device and are not included in backups.</div><div class="row"><button class="b" id="exportBackup">Export JSON</button><button class="b" style="${gh}" id="importBackup">Import JSON/TXT</button></div><div class="row" style="margin-top:8px"><button class="b" style="${gh}" id="restoreSafety" ${localStorage.getItem('sys90_before_import')||localStorage.getItem('sys90_autosave')?'':'disabled'}>Restore last safety copy</button></div></div><div class="pn"><h2>Account</h2>${U?`<div class="sub">${esc(U.email)}</div><div class="sub" style="margin:4px 0 8px">${SM||'Signed in'}</div><div class="row"><button class="b" id="sv">Save progress</button><button class="b" id="so" style="${gh}">Sign out</button></div>`:`<div class="sub" style="margin-bottom:8px">Sign in online to sync. Activity tracking works offline and saves on this device.</div><button class="b" id="si">Sign in with Google</button><div class="sub" style="margin-top:6px">${SM}</div>`}</div><div class="pn"><h2>Book link</h2><div class="row"><input id="lk" type="url" placeholder="https://" value="${esc(S.link||'')}"><button class="b" id="sl">Save</button></div></div>`;
+ return o;}
 
 function refreshSystemOverlay(){const host=document.getElementById('systemLayer');if(!host||!SYS)return;if(INTRO_ACTIVE){host.innerHTML=SystemDashboard.intro(SYS.introModel());return}const moment=SYS.currentMoment();host.innerHTML=moment?SystemDashboard.moment(moment):''}
 function skipIntro(){if(!INTRO_ACTIVE)return;INTRO_ACTIVE=false;clearTimeout(INTRO_TIMER);const host=document.getElementById('systemLayer'),cover=host&&host.firstElementChild;if(cover){cover.classList.add('system-leaving');INTRO_TIMER=setTimeout(()=>{if(!INTRO_ACTIVE){refreshSystemOverlay();render()}},240)}else render()}
 
+function mindReadingPagesToday(){
+ let pages=0;
+ for(const rows of Object.values(S.rd?.[today]||{})) pages+=Array.isArray(rows)?new Set(rows).size:0;
+ return pages;
+}
+function mindAnswersToday(){
+ return Math.max(0,Number(window.MindGym?.answeredToday?.())||Number(S.mind?.daily?.[new Date(todayIso()).toISOString().slice(0,10)]?.answers)||0);
+}
+function todayIso(){const d=dd(today);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function refreshMindDailyQuest(){
+ const ready=!rest(today)&&mindReadingPagesToday()>=Number(CFG.mindReadingPagesPerDay||15)&&mindAnswersToday()>=Number(CFG.mindAnswersPerDay||5);
+ S.d[today]=S.d[today]||{};
+ if(ready&&!S.d[today].m){S.d[today].m=1;save()}
+ if(!ready&&S.d[today].m){delete S.d[today].m;save()}
+}
+
 function render(){
+ refreshMindDailyQuest();
  if(SYS)SYS.ensure();refreshSystemOverlay();
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==V));
  const A=document.getElementById('app'),{s,t}=stats(),L=lv(t),h=n.getHours();
@@ -149,12 +181,11 @@ function render(){
    if(!full(d)&&shields()>0)o+=`<button class="t" data-sh="${d}"><span class="tt"><span class="tg">STREAK SHIELD</span><br>Protect this day (${shields()} available)</span></button>`;
    keys(d).forEach(k=>{const dn=done(d,k);if(ed&&ed.d==d&&ed.k==k){o+=editForm(d,k);return}o+=`<div class="t ${dn?'d':''}"><span class="bx">${dn?'&#10003;':''}</span><span class="tt"><span class="tg">${ST[k]}</span><br>${dn?sm(d,k)||'Done':txt(d,k)}</span></div>`+(dn&&(S.v[d]||{})[k]?`<button style="background:none;border:0;color:var(--bl);font:inherit;padding:2px 12px 10px" data-e="${k}">Correct numbers</button>`:'')});A.innerHTML=o;return}
   if(!full(d)&&h>=19)o+=bn('[WARNING] Daily quest incomplete.');
-  else if(boss(d)&&!done(d,'b'))o+=bn('[GATE OPENED] A boss awaits. Clear it for 30 bonus XP.',1);
-  if(penNeed(d)&&!S.p[d])o+=`<button class="t pen" data-p="${d}"><span class="bx"></span><span class="tt"><span class="tg">[PENALTY QUEST]</span><br>25 squats and 20 push-ups. Missed yesterday.</span></button>`;
+  if(penNeed(d)&&!S.p[d])o+=`<button class="t pen" data-p="${d}"><span class="bx"></span><span class="tt"><span class="tg">MISSED DAY</span><br>30 pushups owed.</span></button>`;
   keys(d).forEach(k=>{o+=done(d,k)?doneRow(d,k):open==k?form(k):qb(k)});
-  if(open=='a')o+=form('a');else if(!done(d,'a')&&(!wd(d)||done(d,'w')))o+=`<button class="t" data-o="a" style="opacity:.75"><span class="bx"></span><span class="tt"><span class="tg">BONUS</span><br>Bonus workout (+XP, optional)</span></button>`;
   A.innerHTML=o}
  if(V=='s'){const keep={},fid=document.activeElement&&document.activeElement.id;document.querySelectorAll('#app [data-system-field]').forEach(el=>{if(el.id)keep[el.id]=el.value});A.innerHTML=SystemDashboard.status(SYS.model(legacyStatusHtml()));for(const id in keep){const el=document.getElementById(id);if(el&&keep[id]!==''&&el.value!==keep[id])el.value=keep[id]}if(fid&&keep[fid]!==undefined){const el=document.getElementById(fid);if(el&&el.focus)el.focus()}return;}
+ if(V=='m'){A.innerHTML=window.MindGym?MindGym.view():'';return}
  if(V=='wa'){A.innerHTML=SystemDashboard.army(S.websites,(on,level,kind)=>shadow(on,level,kind));return;}
  if(V=='b'){A.innerHTML=libView()}
  if(V=='w'){A.innerHTML=websitesView()}
@@ -162,8 +193,8 @@ function render(){
   for(let d=1;d<=DAYS;d++){const risen=d<=today&&!rest(d)&&full(d),level=risen?shadowLevel(d):1;
    o+=`<button class="army-unit${risen?'':' unrisen'}" data-n="${d}" ${d>today?'disabled':''} title="Day ${d}${risen?', shadow level '+level:rest(d)?', rest day':', not yet arisen'}" aria-label="Day ${d}${risen?', shadow level '+level:', no shadow'}">${shadow(risen,level)}${risen?`<span>Lv ${level}</span>`:''}</button>`}
   o+=`</div><div class="sub army-note">Daily shadows stay blue and grow with recorded quest XP. Purple is reserved for the Website Shadow Army.</div></div><div class="pn"><h2>Days</h2><div class="g">`;
-  for(let d=1;d<=DAYS;d++)o+=`<button class="c ${d>today?'lock':''} ${d==sel?'sel':''}" data-n="${d}" ${d>today?'disabled':''} aria-label="Day ${d}">${ring(d)}<span>${boss(d)?'&#9760;':d}</span></button>`;
-  A.innerHTML=o+`</div><div class="sub" style="margin-top:8px">Skull days are Gate Boss days. Tap a day to view it.</div></div>`}}
+  for(let d=1;d<=DAYS;d++)o+=`<button class="c ${d>today?'lock':''} ${d==sel?'sel':''}" data-n="${d}" ${d>today?'disabled':''} aria-label="Day ${d}">${ring(d)}<span>${d}</span></button>`;
+  A.innerHTML=o+`</div><div class="sub" style="margin-top:8px">Tap a day to view it.</div></div>`}}
 // Local-first safety: progress exports omit the PDF files stored separately in IndexedDB.
 function backupPayload(){
  return{format:'system-daily-quest-backup',version:1,exportedAt:new Date().toISOString(),data:JSON.parse(JSON.stringify(S))}
@@ -191,7 +222,7 @@ function restoreSafetyCopy(){
   const backup=JSON.parse(raw);
   if(!backup||!validState(backup.data)){toast('No valid safety copy is available');return}
   if(!confirm('Restore the last local safety copy? Current progress will be replaced.'))return;
-  const retainedWebsites=Array.isArray(S.websites)?S.websites:[],retainedSystem=S.system;S=backup.data;if(!Array.isArray(S.websites))S.websites=retainedWebsites;if(!S.system&&retainedSystem)S.system=retainedSystem;fix();S.startDate=S.startDate||CFG.startDate||'2026-10-24';
+  const retainedWebsites=Array.isArray(S.websites)?S.websites:[],retainedSystem=S.system,retainedMind=S.mind;S=backup.data;if(!Array.isArray(S.websites))S.websites=retainedWebsites;if(!S.system&&retainedSystem)S.system=retainedSystem;if(!S.mind&&retainedMind)S.mind=retainedMind;fix();S.startDate=S.startDate||CFG.startDate;
   START=parseStart(S.startDate);today=currentDay();sel=today;if(SYS)SYS.reconcileRestoredState();save();render();toast('Safety copy restored')
  }catch(e){toast('Could not restore the safety copy')}
 }
@@ -209,7 +240,7 @@ function parseTextActivities(text){
   const month=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(monthName.slice(0,3).toLowerCase());
   const parsed=new Date(year,month,day);return month>=0&&parsed.getFullYear()==year&&parsed.getMonth()==month&&parsed.getDate()==day?parsed:null
  };
- const activityWords=/\b(read|reading|pages?|mind|learn(?:ed|ing)?|study|intellect|lesson|workout|strength|exercise|training|gym|fitness|reps?|push[- ]?ups?|squats?|influence|outreach|business|leads?|calls?|owner(?:[ -]?messages?)?|messages?\s+\d+\s+owners?|owners?\s+messaged?|prospects?|sales)\b/i;
+ const activityWords=/\b(mind|questions?|reviews?|workout|strength|exercise|training|gym|fitness|reps?|push[- ]?ups?|squats?)\b/i;
  for(const raw of String(text||'').split(/\r?\n/)){
   const line=raw.trim();if(!line)continue;
   const dayMatch=line.match(/\bday\s*#?\s*(\d{1,3})\b/i)||line.match(/^#?\s*(\d{1,3})\s*(?:\/\s*\d+|[.):\-])\s*/);
@@ -219,24 +250,15 @@ function parseTextActivities(text){
   if((dayMatch||date)&&!activityWords.test(line))continue;
   if(/\[\s*\]|\b(?:missed|not done|incomplete|to-do|todo|planned|upcoming)\b/i.test(line)){noteIgnored(line);continue}
   let key=null;
-  if(/\b(read|reading|pages?|mind)\b/i.test(line))key='r';
-  else if(/\b(learn(?:ed|ing)?|study|intellect|lesson)\b/i.test(line))key='l';
+  if(/\b(mind|questions?|reviews?)\b/i.test(line))key='m';
   else if(/\b(workout|strength|exercise|training|gym|fitness|reps?|push[- ]?ups?|squats?)\b/i.test(line))key='w';
-  else if(/\b(influence|outreach|business|leads?|calls?|owner(?:[ -]?messages?)?|messages?\s+\d+\s+owners?|owners?\s+messaged?|prospects?|sales)\b/i.test(line))key='o';
   if(!key||activeDay<1||activeDay>DAYS||!keys(activeDay).includes(key)){noteIgnored(line);continue}
   const values={},number=pattern=>{const match=line.match(pattern);return match?+(match[1]||match[2]).replace(/,/g,''):null};
-  if(key=='r'){
-   const pages=number(/\b(\d+)\s*(?:pages?|pgs?)\b/i);if(pages!==null)values.p=pages
-  }else if(key=='l'){
-   const minutes=number(/\b(\d+)\s*(?:minutes?|mins?)\b/i);if(minutes!==null)values.m=minutes
-  }else if(key=='w'){
+  if(key=='w'){
    const reps=number(/\b(\d+)\s*(?:reps?|seconds?|secs?)\b/i);if(reps!==null)values.n=reps
-  }else{
-   const leads=number(/\b(\d+)\s*leads?\b/i),calls=number(/\b(\d+)\s*calls?\b/i),money=number(/\bKES\s*([\d,]+)/i);
-   const messages=line.match(/\b(\d+)\s*(?:owner\s+)?messages?\b/i)||line.match(/\b(\d+)\s*messages?\s*(?:to|for)\s*owners?\b/i)||line.match(/\b(?:message[ds]?|messaging)\s*(\d+)\s*owners?\b/i)||line.match(/\bowner(?:s)?\s*messages?\s*[:=-]?\s*(\d+)\b/i)||line.match(/\b(\d+)\s+owners?\s+messaged?\b/i);
-   if(leads!==null)values.f=leads;if(calls!==null)values.c=calls;if(messages)values.m=+(messages[1]||messages[2]);if(money!==null)values.$=money
+  }else if(key=='m'){
+   const answers=number(/\b(\d+)\s*(?:questions?|reviews?)\b/i);if(answers!==null)values.answers=answers
   }
-  if(key=='o'&&pDay(activeDay)&&(values.m||0)<(CFG.outreachMessagesPerDay||5)){noteIgnored(line);continue}
   const id=activeDay+':'+key,prior=byKey.get(id);
   if(prior){Object.assign(prior.values,values);prior.line+='; '+line}
   else{const row={day:activeDay,key,line,values};byKey.set(id,row);rows.push(row)}
@@ -260,6 +282,11 @@ async function importProgressFile(file){
    for(const row of parsed.rows){
     S.d[row.day]=S.d[row.day]||{};S.d[row.day][row.key]=1;
     if(Object.keys(row.values).length){S.v[row.day]=S.v[row.day]||{};S.v[row.day][row.key]={...(S.v[row.day][row.key]||{}),...row.values}}
+    if(row.key==='m'){
+      S.mind=S.mind||{ledger:{},ch:{},sr:{},tests:{},daily:{}};
+      const iso=`${START.getFullYear()}-${String(START.getMonth()+1).padStart(2,'0')}-${String(START.getDate()+row.day-1).padStart(2,'0')}`;
+      S.mind.daily[iso]={answers:Number(row.values.answers)||0};
+    }
    }
    if(SYS){const levelBefore=SYS.level();for(const row of parsed.rows)SYS.recordImportedQuest(row.day,row.key);SYS.afterRealAction(levelBefore)}
    save();render();toast(`Imported ${parsed.rows.length} activity record(s); previous data is recoverable`);return
@@ -270,23 +297,23 @@ async function importProgressFile(file){
   if(!validState(data))throw Error('The file does not contain a Daily Quest progress backup');
   if(!confirm(`Restore this backup from ${raw.exportedAt||'an imported file'}? Current app progress will be replaced, but a local safety copy will be kept first. PDF files are not included.`))return;
   if(!saveSafetyCopy()){toast('Could not save a safety copy; restore cancelled');return}
-  const retainedWebsites=Array.isArray(S.websites)?S.websites:[],retainedSystem=S.system;S=data;if(!Array.isArray(S.websites))S.websites=retainedWebsites;if(!S.system&&retainedSystem)S.system=retainedSystem;fix();S.startDate=S.startDate||CFG.startDate||'2026-10-24';
+  const retainedWebsites=Array.isArray(S.websites)?S.websites:[],retainedSystem=S.system,retainedMind=S.mind;S=data;if(!Array.isArray(S.websites))S.websites=retainedWebsites;if(!S.system&&retainedSystem)S.system=retainedSystem;if(!S.mind&&retainedMind)S.mind=retainedMind;fix();S.startDate=S.startDate||CFG.startDate;
   START=parseStart(S.startDate);today=currentDay();sel=today;if(SYS)SYS.reconcileRestoredState();save();render();toast('Backup restored; previous data is recoverable')
  }catch(e){toast('Import failed: '+(e.message||'invalid file'))}
 }
 
-function complete(k){const d=today,g=i=>+(document.getElementById(i)||{}).value||0,tx=i=>((document.getElementById(i)||{}).value||'').trim(),v={};let bad=0;
- if(k=='r'){v.p=g('f1');bad=!v.p}else if(k=='l'){v.m=g('f1');bad=!v.m}else if(k=='w'||k=='a'){v.n=g('f1');bad=!v.n}else if(k=='o'){v.f=g('f1');v.c=g('f2');v.$=g('f3');bad=!(v.f||v.c||v.$)}
+function complete(k){const d=today,g=i=>+(document.getElementById(i)||{}).value||0,v={};let bad=0;
+ if(k=='w'){v.n=g('f1');bad=!v.n}
+ if(k=='m'){V='m';render();return}
  if(bad){toast('Enter your numbers first');return}
- if((k=='r'||k=='l')&&!tx('f2')){toast('Write your one-line takeaway first');return}
- if(k=='r'||k=='l')(S.n[d]=S.n[d]||{})[k]=tx('f2');
  const l0=lv(stats().t);S.d[d]=S.d[d]||{};S.d[d][k]=1;(S.v[d]=S.v[d]||{})[k]=v;let crit=0;if(k!='b'&&Math.random()<.2){S.c[d+k]=1;crit=1}
  open=null;save();render();beep();const x=xp(d,k),l1=lv(stats().t);
  toast(l1>l0?'[LEVEL UP] You reached level '+l1+'.':crit?'[CRITICAL HIT] +'+x+' XP, double.':full(d)&&k!='a'?'[QUEST COMPLETE] Arise.':'+'+x+' XP '+ST[k],k)}
 document.addEventListener('click',e=>{if(INTRO_ACTIVE){skipIntro();return}const b=e.target.closest('button');if(!b)return;const D=b.dataset;
  if(D.v){V=D.v;open=null;ed=null;W_SCREEN='list';W_SELECTED=null;W_FILTER=false;if(SYS)SYS.clearForm();render();scrollTo(0,0);return}
+ if(D.mg!==undefined){if(window.MindGym)MindGym.click(b);return}
  if(D.siteArmy!==undefined){V='wa';W_SCREEN='list';render();scrollTo(0,0);return}
- if(D.systemQuest!==undefined){V='q';sel=today;open=D.systemQuest;render();scrollTo(0,0);return}
+ if(D.systemQuest!==undefined){V=D.systemQuest==='m'?'m':'q';sel=today;open=D.systemQuest==='m'?null:D.systemQuest;render();scrollTo(0,0);return}
  if(D.systemForm!==undefined){SYS.setForm(D.systemForm);return}
  if(D.systemLogSave!==undefined){if(SYS.saveForm(D.systemLogSave))toast('Real action recorded');return}
  if(D.systemLogCancel!==undefined){SYS.closeForm();return}
@@ -294,6 +321,7 @@ document.addEventListener('click',e=>{if(INTRO_ACTIVE){skipIntro();return}const 
  if(D.gateIgnore!==undefined){SYS.ignoreGate();return}
  if(D.reportDismiss!==undefined){SYS.dismissReport();return}
  if(D.systemSound!==undefined){SYS.toggleSound();return}
+ if(D.pushup!==undefined){SYS.logPushups(Number(D.pushup));return}
  if(D.momentClose!==undefined){SYS.closeMoment();return}
  if(D.siteAdd!==undefined){W_SCREEN='add';W_SELECTED=null;W_IMAGE=null;W_PREVIEW='';render();return}
  if(D.siteBack!==undefined){if(V==='wa'){V='w';W_SCREEN='list';W_SELECTED=null}else if(W_SCREEN==='detail'){W_SCREEN='list';W_SELECTED=null}else{W_SCREEN='list';W_IMAGE=null;W_PREVIEW=''}render();return}
@@ -306,7 +334,7 @@ document.addEventListener('click',e=>{if(INTRO_ACTIVE){skipIntro();return}const 
  if(D.siteNote!==undefined){const site=(S.websites||[]).find(x=>x.id===W_SELECTED);if(site){site.note=document.getElementById('siteNote').value.trim();site.updatedAt=new Date().toISOString();save();render();toast('Note saved')}return}
  if(D.n){sel=+D.n;ed=null;V='q';render();scrollTo(0,0);return}
  if((D.o||D.c||D.p||D.u)&&sel!=today){toast('Past days are locked');return}
- if(D.o){open=D.o;if(D.o=='b'){complete('b');return}render();return}
+ if(D.o){if(D.o==='m'){V='m';render();scrollTo(0,0);return}open=D.o;render();return}
  if(D.x){open=null;ed=null;render();return}
  if(D.e){ed={d:sel,k:D.e};render();return}
  if(D.sc){saveEdit(D.sc);return}
@@ -322,7 +350,6 @@ document.addEventListener('click',e=>{if(INTRO_ACTIVE){skipIntro();return}const 
  if(b.id=='sv'){SM='Saving';render();sync();return}
  if(b.id=='sl'){S.link=document.getElementById('lk').value.trim();save();toast('Book link saved');render();return}if(b.id=='saveStart'){const value=document.getElementById('programStart').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(value)){toast('Choose a valid start date');return}if(!confirm('Changing the start date relabels all day-numbered activity records. Export a backup first. Continue?'))return;S.startDate=value;START=parseStart(value);today=currentDay();sel=today;save();render();toast('Program start date updated');return}if(b.id=='exportBackup'){exportBackup();return}if(b.id=='importBackup'){document.getElementById('backupfile').click();return}if(b.id=='restoreSafety'){restoreSafetyCopy();return}});
 
-const completeBase=complete;complete=function(k){if(k!='o'||!pDay(today))return completeBase(k);const d=today,g=i=>+(document.getElementById(i)||{}).value||0,v={f:g('f1'),c:g('f2'),$:g('f3'),m:g('f4')};if(v.m<(CFG.outreachMessagesPerDay||5)){toast(`Log at least ${CFG.outreachMessagesPerDay||5} owner messages to clear this drill`);return}const l0=lv(stats().t);S.d[d]=S.d[d]||{};S.d[d][k]=1;(S.v[d]=S.v[d]||{})[k]=v;let crit=0;if(Math.random()<.2){S.c[d+k]=1;crit=1}open=null;save();render();beep();const x=xp(d,k),l1=lv(stats().t);toast(l1>l0?'[LEVEL UP] You reached level '+l1+'.':crit?'[CRITICAL HIT] +'+x+' XP, double.':full(d)?'[QUEST COMPLETE] Arise.':'+'+x+' XP '+ST[k],k)};
 const legacyCompleteForSystem=complete;complete=function(k){const day=today,wasDone=done(day,k),levelBefore=SYS?SYS.level():lv(stats().t);legacyCompleteForSystem(k);if(SYS&&!wasDone&&done(day,k)){SYS.recordQuest(k,day);SYS.afterRealAction(levelBefore)}};
 /* Local PDF library (PDF data stays in IndexedDB on this device) */
 const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('sysLib',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
@@ -330,7 +357,7 @@ const idbOp=async(m,k,v)=>{const db=await idb();return new Promise((res,rej)=>{c
 let have={},attachId=null,PDF=null,cur=1,zoom=1,bid=null,tmr=null,rt=null;
 async function refreshHave(){try{const db=await idb();await new Promise(r=>{const q=db.transaction('f').objectStore('f').getAllKeys();q.onsuccess=()=>{have={};q.result.forEach(k=>have[k]=1);r()};q.onerror=()=>r()})}catch(e){}}
 const rdToday=()=>Object.values(S.rd[today]||{}).reduce((a,x)=>a+x.length,0);
-const libView=()=>{const ids=Object.keys(S.lib);let o=`<div class="pn"><div class="row sp"><h1>[LIBRARY]</h1><button class="b" data-at="new">Add PDF</button></div><div class="sub" style="margin-top:6px">${rdToday()} pages read today. They fill in your Reading quest.</div></div>`;
+const libView=()=>{const ids=Object.keys(S.lib);let o=`<div class="pn"><div class="row sp"><h1>[LIBRARY]</h1><button class="b" data-at="new">Add PDF</button></div><div class="sub" style="margin-top:6px">${rdToday()} pages read today. Reading credit also contributes to the Mind Gym daily quest.</div></div>`;
  if(!ids.length)o+=`<div class="pn"><div class="sub">No books yet. Tap Add PDF and choose a book from your phone. Books stay on this phone and work offline.</div></div>`;
  ids.forEach(id=>{const b=S.lib[id],pc=b.n?Math.round((b.m||0)/b.n*100):0;o+=`<div class="pn"><h2>${esc(b.t)}</h2><div class="sub">${b.n} pages. Furthest page ${b.m||0}.${have[id]?'':' Not on this phone yet.'}</div><div class="bar" style="margin:8px 0"><i style="width:${pc}%"></i></div><div class="row">${have[id]?`<button class="b" data-ob="${id}">${(b.m||0)>0?'Continue':'Start'}</button>`:`<button class="b" data-at="${id}">Add file</button>`}<button class="b" style="${gh}" data-rm="${id}">Remove</button></div></div>`});return o};
 async function ensurePdfjs(){if(window.pdfjsLib)return;await new Promise((res,rej)=>{const s=document.createElement('script');s.src='pdf.min.js';s.onload=res;s.onerror=rej;document.head.append(s)});pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js'}
@@ -358,14 +385,11 @@ async function draw(){clearTimeout(tmr);const pg=await PDF.getPage(cur),sc=docum
  tmr=setTimeout(()=>{const r=S.rd[today]=S.rd[today]||{},a=r[bid]=r[bid]||[];if(!a.includes(cur)){a.push(cur);save()}},4000)}
 function closeBook(){clearTimeout(tmr);const v=document.getElementById('vw');if(v)v.remove();try{PDF.destroy()}catch(e){}PDF=null;render()}
 const editForm=(d,k)=>{const v=(S.v[d]||{})[k]||{},nt=(S.n[d]||{})[k]||'',i=(id,ph,val,ty)=>`<input id="${id}" ${ty?`type="text" maxlength="100"`:`type="number" inputmode="numeric" min="0"`} placeholder="${ph}" value="${esc(val)}">`;let f='';
- if(k=='r')f=i('f1','Pages read',v.p??'')+i('f2','Your one-line takeaway',nt,1);
- if(k=='l')f=i('f1','Minutes spent',v.m??'')+i('f2','Your one-line takeaway',nt,1);
- if(k=='w'||k=='a')f=i('f1','Total reps',v.n??'');
- if(k=='o')f=i('f1','New leads found',v.f??'')+i('f2','Calls made',v.c??'')+i('f3','Money made (KES)',v.$??'')+(pDay(d)?i('f4','Owner messages sent',v.m??''):'');
+ if(k=='w')f=i('f1','Total reps',v.n??'');
  return`<div class="pn"><h2>Correct ${ST[k]}, day ${d}</h2><div class="sub" style="margin-bottom:8px">Fix a wrong number. This cannot complete a missed quest.</div><div style="display:grid;gap:8px">${f}</div><div class="row" style="margin-top:10px"><button class="b" data-sc="${k}">Save changes</button><button class="b" style="${gh}" data-x="1">Cancel</button></div></div>`};
 function saveEdit(k){const d=ed.d,g=i=>+(document.getElementById(i)||{}).value||0,tx=i=>((document.getElementById(i)||{}).value||'').trim(),v={};
- if(k=='r')v.p=g('f1');else if(k=='l')v.m=g('f1');else if(k=='w'||k=='a')v.n=g('f1');else if(k=='o'){v.f=g('f1');v.c=g('f2');v.$=g('f3');if(pDay(d))v.m=g('f4')}
- (S.v[d]=S.v[d]||{})[k]=v;if(k=='r'||k=='l'){S.n[d]=S.n[d]||{};S.n[d][k]=tx('f2')}
+ if(k=='w')v.n=g('f1');
+ (S.v[d]=S.v[d]||{})[k]=v;
  if(SYS)SYS.recordDailyValues(d,k);ed=null;save();render();toast('Numbers corrected')}
 document.addEventListener('change',e=>{if(e.target.id=='pf'){addFile(e.target.files[0]);e.target.value=''}if(e.target.id=='backupfile'){importProgressFile(e.target.files[0]);e.target.value=''}if(e.target.id==='siteCamera'||e.target.id==='siteGallery'){const file=e.target.files[0];if(file){W_IMAGE=file;W_PREVIEW=URL.createObjectURL(file);render()}e.target.value=''}});
 document.addEventListener('input',e=>{if(e.target.id==='siteUrl'||e.target.id==='siteName'){const saveButton=document.querySelector('[data-site-save]');if(saveButton)saveButton.disabled=!(websiteUrl(document.getElementById('siteUrl')?.value)&&document.getElementById('siteName')?.value.trim()&&W_IMAGE&&!W_SAVING)}});
@@ -382,9 +406,11 @@ const systemApi={
  wasYesterdayMissed:()=>today>1&&!rest(today-1)&&!full(today-1),yesterdayMissedNames:()=>keys(today-1).filter(key=>!done(today-1,key)).map(key=>ST[key]||key).join(', ')||'a quest',
  streak:()=>streak(),xpProgress:progress=>pct(progress),xpToNext:progress=>Math.max(0,40*lv(progress)**2-progress),
  toast,shadow,render:()=>render(),
+ recordMindEvent:event=>SYS?.recordMindEvent?.(event),
  milestoneEffects:kind=>{if(kind!=='level')return;try{navigator.vibrate?.(CFG.system?.levelUp?.vibrationMs||[35,30,80]);if(!S.system?.soundEnabled)return;const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;const ctx=new Audio(),osc=ctx.createOscillator(),gain=ctx.createGain();osc.frequency.value=Number(CFG.system?.levelUp?.soundHz)||660;gain.gain.value=.045;osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+(Number(CFG.system?.levelUp?.soundMs)||120)/1000)}catch{}}
 };
 SYS=window.SystemApp.create(systemApi);
+if(window.MindGym)MindGym.init({state:()=>S,save,render:()=>render(),toast,have:id=>!!have[id],openAt:(id,p)=>{if(S.lib[id])S.lib[id].p=p;openBook(id)},isActive:()=>V=='m'});
 refreshHave().then(()=>{if(V=='b')render()});
 function fit(){const w=innerWidth;document.body.style.zoom=(screen.width<700&&w>screen.width*1.2)?Math.min(3,w/480):1}
 fit();addEventListener('resize',fit);try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}

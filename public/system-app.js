@@ -3,7 +3,7 @@
   function create(api) {
     const config = api.config.system || {};
     const P = root.SystemProgression, T = root.SystemTrials, UI = root.SystemDashboard;
-    const STAT_NAMES = { strength: 'Strength', intellect: 'Intellect', influence: 'Influence', wealth: 'Wealth' };
+    const STAT_NAMES = { strength: 'Strength', intellect: 'Intellect' };
     let initialized = false, formType = null, moments = [];
     const data = () => api.state();
     const system = () => data().system;
@@ -147,6 +147,28 @@
       return changed;
     }
 
+    function recordMindEvent(event) {
+      ensure();
+      if (!event?.id || !event?.kind) return false;
+      const at = iso(Date.parse(event.at) || now());
+      const changed = changedUpsert({
+        id: event.id,
+        kind: event.kind,
+        bookId: event.bookId || '',
+        chapter: Number(event.chapter) || 0,
+        at,
+        approximate: false,
+        trialEligible: trialEligible(at),
+        source: 'mindgym'
+      });
+      if (changed) {
+        recordPartTimes();
+        api.save();
+        api.render();
+      }
+      return changed;
+    }
+
     function addMoment(kind, detail = {}) {
       const rank = { rank: 0, sale: 1, arise: 2, level: 3 }[kind] ?? 4;
       if (moments.some(item => item.kind === kind && item.key === detail.key)) return;
@@ -217,27 +239,15 @@
     function onWebsiteAdded(site) {
       ensure();
       syncWebsiteSite(site, false);
-      addMoment('arise', { title: 'ARISE', message: `${site.name} has joined your Website Shadow Army.`, shadowSvg: api.shadow(true, 2, 'army'), key: `arise:${site.id}` });
       api.save(); api.render();
     }
 
     function onWebsiteStatus(site, oldStatus, newStatus, levelBefore = level()) {
       ensure();
       syncWebsiteSite(site, false);
-      const isFirstSale = newStatus === 'Sold' && oldStatus !== 'Sold' && !P.activeEvents(system()).some(event => event.kind === 'siteSold' && event.siteId !== site.id);
-      if (isFirstSale) {
-        const sale = system().events.find(event => event.kind === 'siteSold' && event.siteId === site.id && event.active !== false);
-        system().firstSaleAt = sale?.at || iso(now());
-        addMoment('sale', { title: 'First paid sale', message: 'A real Website was marked paid. This milestone is saved.', key: `sale:${site.id}` });
-      }
       afterRealAction(levelBefore);
     }
 
-    function currentWeekKey(day = api.today()) { return String(api.weekStartDay(day)); }
-    function miniStepEvent() {
-      const key = currentWeekKey();
-      return P.activeEvents(system()).find(event => event.kind === 'outreachMessages' && event.source === 'slow-mini-step' && event.trialId === system().trial?.id && event.weekKey === key);
-    }
 
     function updateCurrentMomentum() {
       const s = system(), day = api.today(), awards = s.momentumAwards;
@@ -291,7 +301,7 @@
     function offerGate() {
       const s = system();
       if (s.gate || expireGate()) return false;
-      const scores = P.scores(s, config), staleAfter = (Number(config.gates?.staleDays) || 5) * 86400000;
+      const scores = P.scores(s, config, data().mind), staleAfter = (Number(config.gates?.staleDays) || 5) * 86400000;
       const cooldown = (Number(config.gates?.repeatCooldownDays) || 7) * 86400000;
       const candidates = Object.keys(STAT_NAMES).map(stat => {
         const baseline = scores.lastMovedAt[stat] || s.startedAt;
@@ -302,8 +312,8 @@
       const chosen = candidates[0];
       if (!chosen) return false;
       const challenge = config.gates?.challenges?.[chosen.stat] || {};
-      const labels = { strength: 'Complete one real workout session', intellect: 'Read three pages and note one thing learned', influence: 'Send five genuine owner messages', wealth: 'Quote a real price to one business owner' };
-      const minimum = challenge.reps || challenge.pages || challenge.messages || challenge.quotes || 1;
+      const labels = { strength: 'Complete one real workout session', intellect: 'Answer five Mind Gym questions or reviews' };
+      const minimum = challenge.reps || challenge.questions || challenge.pages || 1;
       s.gate = { id: uniqueId('gate'), stat: chosen.stat, title: `${STAT_NAMES[chosen.stat]} · one-hour Gate`, description: labels[chosen.stat], targetText: labels[chosen.stat], minimum, createdAt: iso(now()), expiresAt: iso(now() + (Number(config.gates?.durationMinutes) || 60) * 60000), completedAt: null };
       s.lastGateOfferByStat[chosen.stat] = iso(now());
       return true;
@@ -335,9 +345,9 @@
       }
       const clearedText = Object.keys(cleared).length ? Object.entries(cleared).map(([key, value]) => `${api.taskName(key)} ×${value}`).join(' · ') : 'No required quests cleared this week.';
       const missedText = missed.length ? `${missed.slice(0, 3).join(' · ')}${missed.length > 3 ? ` · +${missed.length - 3} more` : ''}` : 'None. No required quests were missed.';
-      const totals = P.scores(system(), config).totals;
+      const totals = P.scores(system(), config, data().mind).totals;
       const weakest = Object.keys(STAT_NAMES).sort((a, b) => totals[a] - totals[b])[0];
-      const next = { strength: 'Complete the next scheduled workout.', intellect: 'Read five pages and apply one idea.', influence: 'Send five useful owner messages.', wealth: 'Quote one honest price to a business owner.' }[weakest];
+      const next = { strength: 'Complete the next Strength workout.', intellect: 'Answer questions and complete Mind Gym work.' }[weakest];
       return { key, title: `${clearedText}`, cleared: clearedText, missed: missedText, next };
     }
 
@@ -357,7 +367,7 @@
       ensure();
       const s = system(), today = api.today();
       if (offerGate()) api.save();
-      const score = P.scores(s, config), totals = score.totals, band = Math.max(1, Number(config.statPoints?.barBandPoints) || 100);
+      const score = P.scores(s, config, data().mind), totals = score.totals, band = Math.max(1, Number(config.statPoints?.barBandPoints) || 100);
       const xp = api.legacyXp() + s.bonusXp, levelNow = api.levelFromXp(xp);
       const calculation = T.calculate(s, config, api.trialContext());
       let trial = null, lighterOffer = '', lighterStatus = '';
@@ -368,8 +378,10 @@
         const windowEnd = new Date(deadline).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
         let slowStep = '';
         if (timing.slow) {
-          const event = miniStepEvent(), required = Math.max(1, Number(config.adaptation?.slowOutreachMessagesPerWeek) || 10);
-          slowStep = `Send ${required} real owner messages this week · ${Math.min(required, Number(event?.count) || 0)} / ${required}`;
+          const required = Math.max(1, Number(config.adaptation?.slowWorkoutsPerWeek) || 3);
+          const weekStart = api.weekStartDay(today), dayOf = api.trialContext().dayFromTimestamp;
+          const logged = P.activeEvents(s).filter(event => (event.kind === 'extraWorkout' || event.kind === 'quest' && ['w', 'a'].includes(event.key)) && dayOf(event.at) >= weekStart && dayOf(event.at) <= today).length;
+          slowStep = `Log ${required} real workouts this week · ${Math.min(required, logged)} / ${required}`;
         }
         trial = {
           from: s.trial.from, to: s.trial.to, title: s.trial.title,
@@ -381,27 +393,23 @@
         };
         const acceptedLastTrial = s.lastLighterTrialNo === trialNumber - 1;
         if (timing.slow && !s.lighterWeek && s.lastLighterOfferTrialNo !== trialNumber && !acceptedLastTrial) {
-          lighterOffer = 'A voluntary seven-day pause in the deadline. Your final workout, reading, reply and sale targets do not change.';
+          lighterOffer = 'A voluntary seven-day pause in the deadline. Your final workout and Mind Gym targets do not change.';
         }
         const block = s.lighterWeek;
         if (block?.trialId === s.trial.id && Date.parse(block.endsAt) > now()) {
           const recent = P.activeEvents(s, block.startedAt).filter(item => Date.parse(item.at) <= now());
-          const done = block.stat === 'strength' ? recent.filter(item => item.kind === 'extraWorkout' || item.kind === 'quest' && item.key === 'w').length : recent.filter(item => item.kind === 'ideaApplied' && item.outcome).length;
-          const target = block.stat === 'strength' ? Number(config.lighterWeek?.strengthSessions) || 3 : Number(config.lighterWeek?.readingIdeas) || 1;
-          lighterStatus = `${STAT_NAMES[block.stat]} lighter week · ${Math.min(done, target)} / ${target} real ${block.stat === 'strength' ? 'sessions' : 'idea applied'} · deadline paused until ${niceTime(block.endsAt)}`;
+          const done = block.stat === 'strength' ? recent.filter(item => item.kind === 'extraWorkout' || item.kind === 'quest' && item.key === 'w').length : (data().mind?.daily ? Object.values(data().mind.daily).filter(row => Number(row.answers) >= 5).length : 0);
+          const target = block.stat === 'strength' ? Number(config.lighterWeek?.strengthSessions) || 3 : 1;
+          lighterStatus = `${STAT_NAMES[block.stat]} lighter week · ${Math.min(done, target)} / ${target} real ${block.stat === 'strength' ? 'sessions' : 'Mind Gym day'} · deadline paused until ${niceTime(block.endsAt)}`;
         }
       }
       const trialId = s.trial?.id;
-      const actions = trialId === 'E-D' ? [
-        { type: 'reply', label: 'Log owner reply' }, { type: 'workout', label: 'Log workout' }, { type: 'idea', label: 'Log applied reading idea' }, { type: 'quote', label: 'Log price quote' },
-      ] : trialId === 'D-C' ? [
-        { type: 'workout', label: 'Log workout' }, { type: 'book', label: 'Log book + closing note' }, { type: 'testimonial', label: 'Log client testimonial' },
-      ] : trialId === 'C-B' ? [
-        { type: 'workout', label: 'Log workout' }, { type: 'book', label: 'Log finished book + note' }, { type: 'idea', label: 'Log result of a reading idea' },
+      const actions = trialId ? [
+        { type: 'workout', label: 'Log workout' },
       ] : [];
       const soldSites = (data().websites || []).filter(site => site.status === 'Sold');
       const activeGate = gateView();
-      const tasks = api.requiredKeys(today).map(key => ({ key, title: api.taskName(key), description: api.taskDescription(today, key), stat: { r: 'Intellect', l: 'Intellect', w: 'Strength', a: 'Strength', o: 'Influence' }[key] || '', done: api.isDone(today, key) }));
+      const tasks = api.requiredKeys(today).map(key => ({ key, title: api.taskName(key), description: api.taskDescription(today, key), stat: { w: 'Strength', m: 'Intellect' }[key] || '', done: api.isDone(today, key) }));
       const voiceMissed = !!api.wasYesterdayMissed();
       const daysStreak = api.streak();
       const voice = voiceMissed ? `Missed: ${api.yesterdayMissedNames()}. Next: do today’s work.` : daysStreak ? `You kept the line. Streak: ${daysStreak} days.` : 'No streak today. Begin with one real action.';
@@ -415,7 +423,7 @@
         }),
         tasks, taskCount: tasks.length ? `${tasks.filter(task => task.done).length} / ${tasks.length} complete` : 'REST DAY',
         trial, logActions: actions, formHtml: formType && formType !== 'gate' ? UI.evidenceForm(formType, soldSites, activeGate) : '',
-        gate: activeGate, formType, momentumStep: s.momentumStep, momentumMax: config.momentum?.maxSteps || 7,
+        gate: activeGate, formType, momentumStep: s.momentumStep, momentumMax: config.momentum?.maxSteps || 7, pushups: pushupModel(),
         report: weeklyReport(), lighterOffer, lighterStatus, voice, voiceMissed, voiceStreak: !voiceMissed && daysStreak > 0,
         siteCount: (data().websites || []).length, legacyHtml,
       };
@@ -460,6 +468,33 @@
       api.save(); api.render();
     }
 
+    function pushupPerDay() { return Math.max(1, Number(config.pushupPenalty) || 30); }
+    function pushupModel() {
+      const per = pushupPerDay(), pu = data().pu || {}, last = api.today();
+      const days = [];
+      let total = 0, paid = 0;
+      for (let day = 1; day < last; day++) {
+        if (api.isRest(day)) continue;
+        const keys = api.requiredKeys(day);
+        if (!keys.length || keys.every(key => api.isDone(day, key))) continue;
+        const done = Math.min(per, Math.max(0, Number(pu[day]) || 0));
+        days.push({ day, date: api.dayDate(day).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }), done, need: per, paid: done >= per });
+        total += per; paid += done;
+      }
+      if (!days.length) return null;
+      return { days, total, paid, remaining: total - paid, penalty: per };
+    }
+    function logPushups(day) {
+      ensure();
+      if (!Number.isInteger(day) || day < 1 || day >= api.today() || api.isRest(day)) return;
+      const per = pushupPerDay(), pu = data().pu = data().pu || {};
+      const current = Math.max(0, Number(pu[day]) || 0), next = Math.min(per, current + 10);
+      if (next === current) return;
+      pu[day] = next;
+      api.save(); api.render();
+      api.toast(next >= per ? `Day ${day} paid · ${per} pushups done` : `${next} / ${per} pushups for day ${day}`);
+    }
+
     function readField(key) { return String(document.getElementById(`system-${key}`)?.value || '').trim(); }
     function readNumber(key) { const n = Number(readField(key)); return Number.isFinite(n) ? n : 0; }
     function logGate() {
@@ -470,16 +505,10 @@
         const reps = readNumber('gateReps'); if (reps < gate.minimum || api.weekday(api.today()) === 6) { api.toast('Log the required real workout outside Saturday'); return false; }
         upsert({ id: eventId, kind: 'extraWorkout', reps, day: api.today(), at, trialEligible: true, source: 'gate' });
       } else if (gate.stat === 'intellect') {
-        const pages = readNumber('gatePages'), note = readField('gateIdea'); if (pages < gate.minimum || !note) { api.toast('Enter the pages you read and one thing learned'); return false; }
-        upsert({ id: eventId, kind: 'readingSession', pages, note, day: api.today(), at, trialEligible: true, source: 'gate' });
-      } else if (gate.stat === 'influence') {
-        const count = readNumber('gateMessages'); if (count < gate.minimum) { api.toast('Enter the real number of owner messages sent'); return false; }
-        upsert({ id: eventId, kind: 'outreachMessages', count, day: api.today(), at, trialEligible: true, source: 'gate' });
-      } else {
-        const owner = readField('gateQuoteOwner'), amount = readNumber('gateQuoteAmount'), ownerKey = normalize(owner);
-        if (!ownerKey || amount < 1) { api.toast('Enter a real business owner and quoted price'); return false; }
-        upsert({ id: `quote:${ownerKey}`, kind: 'quoteSent', ownerKey, ownerName: owner, amount, at, trialEligible: true, source: 'gate' });
-      }
+        const answered = window.MindGym?.answeredToday?.() || 0;
+        if (answered < gate.minimum) { api.toast('Answer at least five Mind Gym questions or reviews'); return false; }
+        upsert({ id: eventId, kind: 'mindGate', count: answered, day: api.today(), at, trialEligible: true, source: 'gate' });
+      } else return false;
       upsert({ id: `gate-clear:${gate.id}`, kind: 'gateClear', stat: gate.stat, at, source: 'gate' });
       s.gateHistory.push({ stat: gate.stat, result: 'cleared', createdAt: gate.createdAt, completedAt: at });
       s.bonusXp += Number(config.gates?.clearBonusXp) || 0;
@@ -501,27 +530,10 @@
         const idea = readField('idea'), summary = readField('outreachMessage'), outcome = readField('ideaOutcome'), ideaKey = `${s.trial?.id || 'system'}:${normalize(idea)}`;
         if (!idea || !summary || !outcome) { api.toast('Enter the idea, a summary of a real message sent, and its result'); return false; }
         upsert({ id: `idea:${ideaKey}`, kind: 'ideaApplied', ideaKey, idea, messageSummary: summary, outcome, at, trialEligible: true, source: 'trial-log' });
-      } else if (type === 'quote') {
-        const owner = readField('quoteOwner'), ownerKey = normalize(owner), amount = readNumber('quoteAmount');
-        if (!ownerKey || amount < 1) { api.toast('Enter a real business owner and quoted price'); return false; }
-        upsert({ id: `quote:${ownerKey}`, kind: 'quoteSent', ownerKey, ownerName: owner, amount, note: readField('quoteNote'), at, trialEligible: true, source: 'trial-log' });
-      } else if (type === 'reply') {
-        const owner = readField('replyOwner'), ownerKey = normalize(owner);
-        if (!ownerKey) { api.toast('Enter the business / owner who actually replied'); return false; }
-        upsert({ id: `reply:${ownerKey}`, kind: 'ownerReply', ownerKey, ownerName: owner, note: readField('replyNote'), at, trialEligible: true, source: 'trial-log' });
       } else if (type === 'book') {
         const title = readField('bookTitle'), note = readField('bookNote'), bookKey = normalize(title);
         if (!bookKey || !note) { api.toast('Enter a real finished book and what you learned'); return false; }
         upsert({ id: `book:${bookKey}`, kind: 'bookFinished', bookKey, title, note, at, trialEligible: true, source: 'trial-log' });
-      } else if (type === 'testimonial') {
-        const siteId = readField('testimonialSite'), site = (data().websites || []).find(item => item.id === siteId && item.status === 'Sold'), note = readField('testimonialText');
-        if (!site || !note) { api.toast('Select a paid client and enter a real testimonial'); return false; }
-        upsert({ id: `testimonial:${site.id}`, kind: 'testimonial', siteId: site.id, siteName: site.name, note, at, trialEligible: true, source: 'trial-log' });
-      } else if (type === 'messages') {
-        const count = readNumber('miniMessages'), trialId = s.trial?.id;
-        if (count < 1 || !trialId) { api.toast('Enter the real owner messages sent this week'); return false; }
-        const weekKey = currentWeekKey();
-        upsert({ id: `mini-step:${trialId}:${weekKey}`, kind: 'outreachMessages', source: 'slow-mini-step', trialId, weekKey, count: Math.min(250, count), at, trialEligible: true, replaceAt: true });
       } else { return false; }
       formType = null;
       afterRealAction(beforeLevel);
@@ -586,6 +598,7 @@
       }
       merged.websites = [...sites.values()];
       if (!remote?.system && local?.system) merged.system = local.system;
+      if (root.MindGym) { const mind = root.MindGym.merge(remote?.mind, local?.mind); if (mind) merged.mind = mind; }
       return merged;
     }
 
@@ -594,9 +607,9 @@
 
     return {
       ensure, model, introModel, level, recordQuest, recordDailyValues,
-      recordLibraryPage, onWebsiteAdded, onWebsiteStatus, afterRealAction, recordImportedQuest, reconcileRestoredState,
+      recordLibraryPage, recordMindEvent, onWebsiteAdded, onWebsiteStatus, afterRealAction, recordImportedQuest, reconcileRestoredState,
       mergeIncoming, setForm, closeForm, saveForm, chooseLighter, dismissReport, ignoreGate, reopenQuest,
-      currentMoment, closeMoment, toggleSound, clearForm,
+      currentMoment, closeMoment, toggleSound, clearForm, logPushups, pushupModel,
     };
   }
 

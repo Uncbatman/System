@@ -1,0 +1,3045 @@
+{
+  "v": 1,
+  "muscles": [
+    {
+      "id": "strategy",
+      "name": "Strategy",
+      "blurb": "Plan, position and decide"
+    },
+    {
+      "id": "inner",
+      "name": "Inner Power",
+      "blurb": "Mindset and self-direction"
+    },
+    {
+      "id": "persuasion",
+      "name": "Persuasion",
+      "blurb": "Read and influence people"
+    },
+    {
+      "id": "critical",
+      "name": "Critical Thinking",
+      "blurb": "What is claimed vs. what is proven"
+    }
+  ],
+  "books": [
+    {
+      "id": "aow",
+      "title": "The Art of War",
+      "muscle": "strategy",
+      "match": "art.{0,3}of.{0,3}war",
+      "chapters": [
+        {
+          "n": 1,
+          "title": "Laying Plans",
+          "pages": [
+            30,
+            33
+          ],
+          "recall": [
+            {
+              "t": "mcq",
+              "q": "Which of these is NOT one of Sun Tzu's five constant factors?",
+              "o": [
+                "Moral Law",
+                "Heaven",
+                "Earth",
+                "Wealth"
+              ],
+              "a": 3,
+              "why": "The five are Moral Law, Heaven, Earth, the Commander, and Method and discipline."
+            },
+            {
+              "t": "fill",
+              "q": "\"All warfare is based on ______.\"",
+              "a": [
+                "deception"
+              ],
+              "why": "Sun Tzu opens his teaching on method with deception."
+            },
+            {
+              "t": "mcq",
+              "q": "In Sun Tzu's list, \"Earth\" covers:",
+              "o": [
+                "Distances, danger and security, open ground and narrow passes",
+                "Night and day, cold and heat",
+                "The general's courage and wisdom",
+                "Rewards and punishments"
+              ],
+              "a": 0,
+              "why": "Heaven is time and seasons. Earth is the ground."
+            }
+          ],
+          "explain": {
+            "t": "w",
+            "k": "explain",
+            "q": "Sun Tzu gives you a checklist of factors and comparisons, yet warns against rigid rules. In your own words, how do both fit together?",
+            "pts": [
+              "The factors give a baseline for judging a situation",
+              "Plans must change as circumstances change",
+              "Uses an example where the plan depends on what the other side does"
+            ]
+          },
+          "spot": {
+            "t": "w",
+            "k": "spot",
+            "q": "Pick a goal you are working on now. Weigh your side against what stands in your way using the five factors. Where are you weakest and what specifically shows it?",
+            "pts": [
+              "Uses a specific real situation, not a vague one",
+              "Names at least two of the five factors",
+              "Identifies the weakest one with evidence",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "A friend wants to quit a stable job for a risky venture and asks your advice. Which three questions do you ask first, and which factor decides it for you? Defend your choice.",
+            "pts": [
+              "Three concrete questions",
+              "Names the deciding factor and why",
+              "Defends the choice with a reason, not a feeling",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "Before one real decision today, spend 5 minutes writing your strengths and weaknesses against the obstacle. Tonight log: what you noticed that you would have missed, and whether it changed what you did."
+        },
+        {
+          "n": 2,
+          "title": "Waging War",
+          "pages": [
+            34,
+            37
+          ],
+          "recall": [
+            {
+              "t": "fill",
+              "q": "\"There is no instance of a country having benefited from ______ warfare.\"",
+              "a": [
+                "prolonged",
+                "protracted",
+                "long"
+              ],
+              "why": "Long campaigns drain money and morale."
+            },
+            {
+              "t": "mcq",
+              "q": "How many of your own cartloads is one cartload of the enemy's provisions worth?",
+              "o": [
+                "Two",
+                "Five",
+                "Twenty",
+                "One hundred"
+              ],
+              "a": 2,
+              "why": "Transporting supplies from home consumes most of what you carry."
+            },
+            {
+              "t": "mcq",
+              "q": "What should be your great object in war?",
+              "o": [
+                "Conquest of cities",
+                "Victory, not lengthy campaigns",
+                "Revenge",
+                "Plunder"
+              ],
+              "a": 1,
+              "why": ""
+            }
+          ],
+          "explain": {
+            "t": "w",
+            "k": "explain",
+            "q": "Why does Sun Tzu say a long, drawn-out effort hurts even the winner? Explain it in your own words.",
+            "pts": [
+              "Time drains resources",
+              "Morale and sharpness fade",
+              "Others take advantage of the exhausted side"
+            ]
+          },
+          "spot": {
+            "t": "w",
+            "k": "spot",
+            "q": "Name a project or fight in your life that has dragged on. What is it costing you in time, money, energy or focus?",
+            "pts": [
+              "Uses a specific real situation, not a vague one",
+              "Counts the cost in concrete terms",
+              "Says what \"victory\" would look like",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "You are three months into a project that is half-finished and over budget. Keep going, shrink it, or stop? Defend your choice using what this chapter teaches.",
+            "pts": [
+              "Makes a clear choice",
+              "Weighs the cost of continuing against the cost of stopping",
+              "Names a deadline or limit",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "Pick one dragging task. Set a hard finish line (a date and a definition of done) and finish or cut it today. Log what you cut or finished and how it felt."
+        },
+        {
+          "n": 3,
+          "title": "Attack by Stratagem",
+          "pages": [
+            38,
+            43
+          ],
+          "recall": [
+            {
+              "t": "fill",
+              "q": "\"If you know the enemy and know yourself, you need not fear the result of a ______ battles.\"",
+              "a": [
+                "hundred",
+                "100"
+              ],
+              "why": ""
+            },
+            {
+              "t": "mcq",
+              "q": "Which is the WORST policy of all, according to Sun Tzu?",
+              "o": [
+                "To attack the enemy's army in the field",
+                "To besiege walled cities",
+                "To disrupt the enemy's alliances",
+                "To balk the enemy's plans"
+              ],
+              "a": 1,
+              "why": ""
+            },
+            {
+              "t": "mcq",
+              "q": "Supreme excellence consists in:",
+              "o": [
+                "Winning every battle",
+                "Breaking the enemy's resistance without fighting",
+                "Having the largest army",
+                "Striking first"
+              ],
+              "a": 1,
+              "why": ""
+            }
+          ],
+          "explain": {
+            "t": "w",
+            "k": "explain",
+            "q": "Why does Sun Tzu rank winning without a fight above winning a battle? Explain in your own words.",
+            "pts": [
+              "Fighting costs resources even in victory",
+              "Defeating plans or alliances is cheaper than defeating forces",
+              "Gives a reason the quiet win is stronger"
+            ]
+          },
+          "spot": {
+            "t": "w",
+            "k": "spot",
+            "q": "Think of a conflict, negotiation or problem you face now. What is the direct fight, and what is a way to win without it?",
+            "pts": [
+              "Uses a specific real situation, not a vague one",
+              "Names the direct (costly) route",
+              "Names an indirect route",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "A coworker keeps undermining your work in meetings. Confront them, go around them, or change the setup so it stops mattering? Defend your pick.",
+            "pts": [
+              "Makes a clear choice",
+              "Compares at least two options",
+              "Weighs the cost of each",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "Find one conflict or obstacle today where you can remove the cause rather than fight it. Do one thing to remove it. Log what you did and what happened."
+        },
+        {
+          "n": 4,
+          "title": "Tactical Dispositions",
+          "pages": [
+            44,
+            47
+          ],
+          "recall": [
+            {
+              "t": "fill",
+              "q": "The good fighters of old first put themselves beyond the possibility of ______, and then waited for an opportunity of defeating the enemy.",
+              "a": [
+                "defeat"
+              ],
+              "why": ""
+            },
+            {
+              "t": "mcq",
+              "q": "Who provides the opportunity of defeating the enemy?",
+              "o": [
+                "Your own commander",
+                "The enemy himself",
+                "The weather",
+                "Your allies"
+              ],
+              "a": 1,
+              "why": "You secure yourself; the enemy supplies the opening."
+            },
+            {
+              "t": "mcq",
+              "q": "Security against defeat implies:",
+              "o": [
+                "Offensive tactics",
+                "Defensive tactics",
+                "Spies",
+                "Surprise"
+              ],
+              "a": 1,
+              "why": ""
+            }
+          ],
+          "explain": {
+            "t": "w",
+            "k": "explain",
+            "q": "Explain the idea of making yourself unbeatable first, then waiting for the opening. Why does the order matter?",
+            "pts": [
+              "Secure position first",
+              "Then wait for the enemy's mistake",
+              "Rushing the attack without security invites defeat"
+            ]
+          },
+          "spot": {
+            "t": "w",
+            "k": "spot",
+            "q": "Where in your life are you attacking (starting something new) before making yourself secure? What is the exposed weakness?",
+            "pts": [
+              "Uses a specific real situation, not a vague one",
+              "Names the exposed weakness",
+              "Says what \"secure\" would look like",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "You have a chance at a big opportunity, but your savings or readiness are thin. Move now or secure yourself first? Defend your choice.",
+            "pts": [
+              "Clear choice",
+              "Names what must be secured",
+              "Names a trigger for when to move",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "Pick one weak point in your base (sleep, money, skills, health). Fix one concrete part of it today. Log what you fixed and what it protects you from."
+        },
+        {
+          "n": 5,
+          "title": "Energy",
+          "pages": [
+            48,
+            53
+          ],
+          "recall": [
+            {
+              "t": "fill",
+              "q": "In all fighting, the direct method may be used for joining battle, but ______ methods will be needed to secure victory.",
+              "a": [
+                "indirect"
+              ],
+              "why": ""
+            },
+            {
+              "t": "mcq",
+              "q": "Which image does Sun Tzu use for the energy of good fighters?",
+              "o": [
+                "A round stone rolled down a mountain",
+                "A river in flood",
+                "A gentle wind",
+                "A closed fist"
+              ],
+              "a": 0,
+              "why": "Momentum builds from position and timing."
+            },
+            {
+              "t": "mcq",
+              "q": "Sun Tzu says there are only five musical notes, five colours and five tastes, yet:",
+              "o": [
+                "They create few combinations",
+                "They produce endless combinations",
+                "They must be memorised",
+                "They are fixed in order"
+              ],
+              "a": 1,
+              "why": "Few basics, endless combinations: direct and indirect methods work the same way."
+            }
+          ],
+          "explain": {
+            "t": "w",
+            "k": "explain",
+            "q": "What is the difference between the direct and the indirect approach, and why does Sun Tzu say they feed each other?",
+            "pts": [
+              "Direct is the expected approach",
+              "Indirect is the unexpected approach",
+              "They combine endlessly, like a circle"
+            ]
+          },
+          "spot": {
+            "t": "w",
+            "k": "spot",
+            "q": "Where are you using only the direct approach (working harder at the same thing)? What would an indirect approach look like?",
+            "pts": [
+              "Uses a specific real situation, not a vague one",
+              "Names the direct approach in use",
+              "Describes an indirect alternative",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "You have applied for jobs for two months with no result. Apply to more, or find another route in? Defend your choice.",
+            "pts": [
+              "Clear choice",
+              "Explains why the current approach is stuck",
+              "Describes the new route concretely",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "Take one stuck problem and try one indirect approach today, such as a different person, channel or angle. Log what you tried and the result."
+        },
+        {
+          "n": 6,
+          "title": "Weak Points and Strong",
+          "pages": [
+            54,
+            60
+          ],
+          "recall": [
+            {
+              "t": "fill",
+              "q": "\"Just as water retains no constant shape, so in warfare there are no constant ______.\"",
+              "a": [
+                "conditions"
+              ],
+              "why": ""
+            },
+            {
+              "t": "mcq",
+              "q": "Sun Tzu says you should appear at points the enemy must:",
+              "o": [
+                "Ignore",
+                "Hasten to defend",
+                "Avoid at all costs",
+                "Celebrate"
+              ],
+              "a": 1,
+              "why": ""
+            },
+            {
+              "t": "mcq",
+              "q": "What does the water metaphor teach?",
+              "o": [
+                "Always attack downhill",
+                "Adapt your approach to the opponent in front of you",
+                "Keep a fixed plan",
+                "Avoid obstacles"
+              ],
+              "a": 1,
+              "why": ""
+            }
+          ],
+          "explain": {
+            "t": "w",
+            "k": "explain",
+            "q": "Explain what Sun Tzu means by attacking the enemy's weak points and avoiding his strong ones, using the water image.",
+            "pts": [
+              "Strength avoided, weakness attacked",
+              "Water follows the shape of the ground",
+              "Adapts to the specific opponent"
+            ]
+          },
+          "spot": {
+            "t": "w",
+            "k": "spot",
+            "q": "In a goal you face, where is the \"strong point\" you keep hitting your head against, and where is the weaker route?",
+            "pts": [
+              "Uses a specific real situation, not a vague one",
+              "Names the strong point being avoided or attacked",
+              "Names the weaker route",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "You are negotiating a price. The other side is firm on cost but soft on delivery terms. How do you play it? Defend your choice.",
+            "pts": [
+              "Identifies the firm and soft points",
+              "Trades on the soft point",
+              "Explains why",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "In one real conversation or task today, find the point of least resistance and use it. Log what you found and what it changed."
+        },
+        {
+          "n": 7,
+          "title": "Maneuvering",
+          "pages": [
+            61,
+            69
+          ],
+          "recall": [
+            {
+              "t": "mcq",
+              "q": "In Sun Tzu's image, how should your rapidity be?",
+              "o": [
+                "That of the wind",
+                "That of a mountain",
+                "That of a river",
+                "That of fire"
+              ],
+              "a": 0,
+              "why": "Wind for speed, forest for compactness, fire for raiding, mountain for immovability."
+            },
+            {
+              "t": "fill",
+              "q": "\"A soldier's spirit is keenest in the ______.\"",
+              "a": [
+                "morning"
+              ],
+              "why": "By noon it flags; by evening the mind turns to camp."
+            },
+            {
+              "t": "mcq",
+              "q": "When you surround an army, you should:",
+              "o": [
+                "Leave an outlet free",
+                "Close every exit",
+                "Attack from one side only",
+                "Ask for peace"
+              ],
+              "a": 0,
+              "why": "A cornered foe fights with the strength of desperation."
+            }
+          ],
+          "explain": {
+            "t": "w",
+            "k": "explain",
+            "q": "What does Sun Tzu mean when he says energy rises and falls through the day? How should that shape what you do and when?",
+            "pts": [
+              "Spirit keenest early, flags later",
+              "Pick fights when yours is high and theirs is low",
+              "Avoid wasting your best energy on easy tasks"
+            ]
+          },
+          "spot": {
+            "t": "w",
+            "k": "spot",
+            "q": "Compare your energy across a normal day with when you schedule your hardest work. Where is the mismatch?",
+            "pts": [
+              "Uses a specific real situation, not a vague one",
+              "Describes your actual energy pattern",
+              "Names a task that sits at the wrong time",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "You have one hard task and one easy task, and only your best two hours. How do you use the two hours? Defend your choice.",
+            "pts": [
+              "Clear choice",
+              "Links the choice to energy",
+              "Handles the other task sensibly",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "Schedule your hardest task in your sharpest hour today and protect that hour. Log when it was, what you did and how it compared with usual."
+        },
+        {
+          "n": 8,
+          "title": "Variation in Tactics",
+          "pages": [
+            70,
+            75
+          ],
+          "recall": [
+            {
+              "t": "mcq",
+              "q": "Which of these is NOT among the things Sun Tzu says must not be done?",
+              "o": [
+                "Follow certain roads",
+                "Attack certain armies",
+                "Besiege certain towns",
+                "Always refuse orders"
+              ],
+              "a": 3,
+              "why": "There are roads, armies, towns, positions and commands to be left alone."
+            },
+            {
+              "t": "mcq",
+              "q": "Sun Tzu lists five dangerous faults in a general. Which is one?",
+              "o": [
+                "Recklessness",
+                "Patience",
+                "Thrift",
+                "Silence"
+              ],
+              "a": 0,
+              "why": "Recklessness, cowardice, hasty temper, delicacy of honour, over-solicitude for his men."
+            },
+            {
+              "t": "fill",
+              "q": "Rely not on the likelihood of the enemy's not coming, but on our own ______ to receive him.",
+              "a": [
+                "readiness"
+              ],
+              "why": ""
+            }
+          ],
+          "explain": {
+            "t": "w",
+            "k": "explain",
+            "q": "Why would a skilled leader sometimes refuse a road, a fight or even an order? Explain in your own words.",
+            "pts": [
+              "Rules are tools, not laws",
+              "Judge by the situation",
+              "Names a cost of fighting every battle"
+            ]
+          },
+          "spot": {
+            "t": "w",
+            "k": "spot",
+            "q": "Which of the five faults (recklessness, cowardice, hasty temper, touchy pride, over-worry) shows up most in you? When did it last cost you?",
+            "pts": [
+              "Uses a specific real situation, not a vague one",
+              "Names one fault",
+              "Names a real cost",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "You are insulted publicly by someone you need to keep working with. React, ignore, or respond later in private? Defend your choice.",
+            "pts": [
+              "Clear choice",
+              "Names the fault being avoided",
+              "Protects the real goal",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "Next time you feel a trigger today, pause one minute before acting. Log what triggered you, what you did instead and what happened."
+        },
+        {
+          "n": 9,
+          "title": "The Army on the March",
+          "pages": [
+            76,
+            86
+          ],
+          "recall": [
+            {
+              "t": "mcq",
+              "q": "According to Sun Tzu, \"humble words and increased preparations\" are a sign that:",
+              "o": [
+                "The enemy will retreat",
+                "The enemy is about to advance",
+                "The enemy wants peace",
+                "The enemy is weak"
+              ],
+              "a": 1,
+              "why": ""
+            },
+            {
+              "t": "mcq",
+              "q": "When soldiers stand leaning on their spears, it means they are:",
+              "o": [
+                "Resting well",
+                "Faint from want of food",
+                "Eager to fight",
+                "Waiting for orders"
+              ],
+              "a": 1,
+              "why": ""
+            },
+            {
+              "t": "mcq",
+              "q": "Peace proposals unaccompanied by a sworn covenant indicate:",
+              "o": [
+                "Genuine peace",
+                "A plot",
+                "Weakness",
+                "An ally"
+              ],
+              "a": 1,
+              "why": ""
+            }
+          ],
+          "explain": {
+            "t": "w",
+            "k": "explain",
+            "q": "Sun Tzu teaches reading small signs to understand what an enemy is about to do. Explain the idea in your own words.",
+            "pts": [
+              "Behaviour reveals intent",
+              "Small details count",
+              "Words and actions may not match"
+            ]
+          },
+          "spot": {
+            "t": "w",
+            "k": "spot",
+            "q": "Think of a person whose real intentions you are unsure about. What signs (what they do, not say) can you read?",
+            "pts": [
+              "Uses a specific real situation, not a vague one",
+              "Lists specific observed behaviours",
+              "Separates words from actions",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "A supplier promises delivery, but keeps asking for more time and more money. What signs do you weigh and what do you do? Defend your choice.",
+            "pts": [
+              "Names the signs",
+              "Draws a conclusion",
+              "Chooses a safeguard",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "Today, watch one person closely and note two things they do that differ from what they say. Log what you saw and what you concluded."
+        },
+        {
+          "n": 10,
+          "title": "Terrain",
+          "pages": [
+            87,
+            93
+          ],
+          "recall": [
+            {
+              "t": "mcq",
+              "q": "How many kinds of terrain does Sun Tzu list?",
+              "o": [
+                "Three",
+                "Six",
+                "Nine",
+                "Twelve"
+              ],
+              "a": 1,
+              "why": "Accessible, entangling, temporising, narrow passes, precipitous heights, positions at a great distance."
+            },
+            {
+              "t": "fill",
+              "q": "\"Regard your soldiers as your ______, and they will follow you into the deepest valleys.\"",
+              "a": [
+                "children",
+                "sons"
+              ],
+              "why": "Care earns loyalty."
+            },
+            {
+              "t": "mcq",
+              "q": "The general who advances without coveting fame and retreats without fearing disgrace is:",
+              "o": [
+                "A fool",
+                "The jewel of the kingdom",
+                "A coward",
+                "A rebel"
+              ],
+              "a": 1,
+              "why": ""
+            }
+          ],
+          "explain": {
+            "t": "w",
+            "k": "explain",
+            "q": "Sun Tzu says a leader's failures come from his own mistakes, not the troops or the ground. What does that mean for you?",
+            "pts": [
+              "Responsibility sits with the leader",
+              "Names a kind of leader failure",
+              "Applies it beyond war"
+            ]
+          },
+          "spot": {
+            "t": "w",
+            "k": "spot",
+            "q": "Where in your life are you blaming terrain (circumstances, people) for a problem that is actually yours to fix?",
+            "pts": [
+              "Uses a specific real situation, not a vague one",
+              "Names the circumstance blamed",
+              "Names your own part",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "You lead a small team that keeps missing deadlines. Punish, retrain, or look at your own planning first? Defend your choice.",
+            "pts": [
+              "Clear choice",
+              "Considers leader responsibility",
+              "Considers the people",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "Pick one thing you usually blame on others or on circumstances. Take one step today that assumes it is yours to fix. Log what you did and what changed."
+        },
+        {
+          "n": 11,
+          "title": "The Nine Situations",
+          "pages": [
+            94,
+            115
+          ],
+          "recall": [
+            {
+              "t": "mcq",
+              "q": "Which is NOT one of the nine grounds?",
+              "o": [
+                "Dispersive ground",
+                "Contentious ground",
+                "Desperate ground",
+                "Comfortable ground"
+              ],
+              "a": 3,
+              "why": "Dispersive, facile, contentious, open, intersecting highways, serious, difficult, hemmed-in, desperate."
+            },
+            {
+              "t": "fill",
+              "q": "\"Place your army in deadly peril, and it will ______.\"",
+              "a": [
+                "survive"
+              ],
+              "why": "Desperate ground makes soldiers fight."
+            },
+            {
+              "t": "mcq",
+              "q": "\"The essence of war\" is:",
+              "o": [
+                "Strength",
+                "Rapidity",
+                "Numbers",
+                "Patience"
+              ],
+              "a": 1,
+              "why": ""
+            }
+          ],
+          "explain": {
+            "t": "w",
+            "k": "explain",
+            "q": "Why would Sun Tzu put soldiers in a position with no way to retreat? Explain in your own words.",
+            "pts": [
+              "No escape removes hesitation",
+              "Desperation focuses effort",
+              "Names the risk of doing this"
+            ]
+          },
+          "spot": {
+            "t": "w",
+            "k": "spot",
+            "q": "Where in your life is an easy escape route weakening your commitment (a back door, an excuse, a plan B)?",
+            "pts": [
+              "Uses a specific real situation, not a vague one",
+              "Names the escape route",
+              "Says how it weakens effort",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "You want to finish a project but keep putting it off. Design a commitment that cuts off your own escape route. What is it and why will it work?",
+            "pts": [
+              "Concrete commitment",
+              "Cuts off a specific escape",
+              "Has a cost for backing out",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "Make one commitment today that is hard to back out of (tell someone, pay in advance, set a public deadline). Log what you committed to and how it felt."
+        },
+        {
+          "n": 12,
+          "title": "The Attack by Fire",
+          "pages": [
+            116,
+            121
+          ],
+          "recall": [
+            {
+              "t": "mcq",
+              "q": "How many ways of attacking with fire does Sun Tzu give?",
+              "o": [
+                "Three",
+                "Five",
+                "Seven",
+                "Nine"
+              ],
+              "a": 1,
+              "why": "Soldiers in camp, stores, baggage trains, arsenals, and dropping fire among the enemy."
+            },
+            {
+              "t": "fill",
+              "q": "\"No ruler should put troops into the field merely to gratify his own ______.\"",
+              "a": [
+                "spleen",
+                "anger"
+              ],
+              "why": "Anger passes; a destroyed kingdom does not return."
+            },
+            {
+              "t": "mcq",
+              "q": "Sun Tzu's rule for moving is:",
+              "o": [
+                "If it pleases you, move",
+                "If it is to your advantage, move; if not, stay where you are",
+                "Always strike first",
+                "Wait for orders"
+              ],
+              "a": 1,
+              "why": ""
+            }
+          ],
+          "explain": {
+            "t": "w",
+            "k": "explain",
+            "q": "Sun Tzu warns against fighting out of anger. Explain why anger is a bad commander, using his reasoning.",
+            "pts": [
+              "Anger passes, damage may not",
+              "Decisions should rest on advantage, not feeling",
+              "Names a way of cooling down"
+            ]
+          },
+          "spot": {
+            "t": "w",
+            "k": "spot",
+            "q": "Think of the last time you acted out of irritation. What did it cost you and what would acting on \"advantage\" have looked like?",
+            "pts": [
+              "Uses a specific real situation, not a vague one",
+              "Names the real cost",
+              "Describes the better move",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "Someone sends you an angry, unfair email. Reply now, reply tomorrow, or not at all? Defend your choice.",
+            "pts": [
+              "Clear choice",
+              "Applies \"advantage, not anger\"",
+              "Protects the relationship or goal",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "Today, before any decision made while annoyed, wait 10 minutes and ask: what is to my advantage? Log the situation, what you did and the result."
+        },
+        {
+          "n": 13,
+          "title": "The Use of Spies",
+          "pages": [
+            122,
+            130
+          ],
+          "recall": [
+            {
+              "t": "mcq",
+              "q": "How many classes of spies does Sun Tzu list?",
+              "o": [
+                "Three",
+                "Five",
+                "Seven",
+                "Nine"
+              ],
+              "a": 1,
+              "why": "Local, inward, converted, doomed and surviving spies."
+            },
+            {
+              "t": "mcq",
+              "q": "Where can foreknowledge of the enemy be obtained?",
+              "o": [
+                "From spirits",
+                "From past experience alone",
+                "From calculation",
+                "From other men"
+              ],
+              "a": 3,
+              "why": "It must come from people who know."
+            },
+            {
+              "t": "mcq",
+              "q": "Sun Tzu calls it inhumane to be ignorant of the enemy because you:",
+              "o": [
+                "Lack time",
+                "Begrudge the cost of getting information",
+                "Fear the enemy",
+                "Trust your gut"
+              ],
+              "a": 1,
+              "why": ""
+            }
+          ],
+          "explain": {
+            "t": "w",
+            "k": "explain",
+            "q": "Why is getting good information worth paying for, according to Sun Tzu? Explain in your own words.",
+            "pts": [
+              "Information beats guessing",
+              "The cost is small next to war",
+              "Knowledge comes from people who know"
+            ]
+          },
+          "spot": {
+            "t": "w",
+            "k": "spot",
+            "q": "What are you guessing at right now that someone could simply tell you?",
+            "pts": [
+              "Uses a specific real situation, not a vague one",
+              "Names the guess",
+              "Names the person who knows",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "You are about to spend money on a course, tool or hire. Who do you ask first and what three questions do you bring? Defend your choice.",
+            "pts": [
+              "Names the person",
+              "Three concrete questions",
+              "Reason for the choice",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "Ask one person who knows something you are guessing at, honestly and openly. Log who you asked, what you learned and what you will do differently."
+        }
+      ]
+    },
+    {
+      "id": "bs",
+      "title": "Becoming Supernatural",
+      "muscle": "inner",
+      "match": "becoming.{0,3}supernatural",
+      "chapters": [
+        {
+          "n": 1,
+          "title": "Opening the Door to the Supernatural",
+          "pages": [
+            30,
+            55
+          ],
+          "recall": [
+            {
+              "t": "mcq",
+              "q": "When the author describes living in stress, which part of the nervous system does he say turns on?",
+              "o": [
+                "The parasympathetic nervous system",
+                "The sympathetic nervous system",
+                "The digestive system",
+                "The immune system only"
+              ],
+              "a": 1,
+              "why": "He calls it a primitive nervous system that mobilizes the body to deal with danger."
+            },
+            {
+              "t": "mcq",
+              "q": "Which of these does the author list as a body response in survival mode?",
+              "o": [
+                "Blood flow is shunted to the arms and legs, away from the internal organs",
+                "Digestion speeds up",
+                "The heart rate slows down",
+                "The pupils shrink"
+              ],
+              "a": 0,
+              "why": "The pupils dilate, heart and breathing speed up, glucose is released, and blood goes to the extremities so you can move fast."
+            },
+            {
+              "t": "fill",
+              "q": "The chapter says the only way to change your future is to change yourself in the ____ moment.",
+              "a": [
+                "present"
+              ],
+              "why": "The future you create depends on who you are now."
+            }
+          ],
+          "explain": {
+            "t": "w",
+            "k": "explain",
+            "q": "In your own words, why does the author say living in stress keeps the body \"in survival\", and why would that make it hard to think about new possibilities?",
+            "pts": [
+              "Stress switches on the emergency response (fight, run, hide)",
+              "Energy goes to handling the immediate danger",
+              "Attention stays on the threat and the past, not on creating something new",
+              "Uses your own words, not the book's phrasing"
+            ]
+          },
+          "spot": {
+            "t": "w",
+            "k": "spot",
+            "q": "Where in your last week did your body react as if under threat (tight shoulders, racing mind) to something that was not actually dangerous? What triggered it, and what did your thoughts do?",
+            "pts": [
+              "Describes one specific moment",
+              "Names at least two body signs",
+              "Names the trigger and what your thoughts did next",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "Tomorrow you hit a stressful moment (an argument, a deadline). Decide on one concrete thing you will do in the first 60 seconds to move out of survival mode, and say why you chose it.",
+            "pts": [
+              "Names one concrete action (slow breathing, a pause, naming the emotion, stepping away)",
+              "Connects it to the body's stress response",
+              "Says how you will know it worked",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "Catch one stress reaction today. Notice the body signs, name the emotion, and pause for 60 seconds before you respond.",
+          "claim": {
+            "t": "w",
+            "k": "claim",
+            "q": "The author builds big claims on top of stress science, such as changing your future by changing yourself in the present moment. Pick one specific claim from this chapter, say what evidence the chapter gives for it, and say what evidence would convince you.",
+            "pts": [
+              "States one specific claim clearly",
+              "Separates a personal story from tested evidence",
+              "Names a concrete kind of evidence (a controlled study, repeated results, measured outcomes)",
+              "Says plainly whether you accept it, partly accept it, or want more proof"
+            ],
+            "muscle": "critical"
+          }
+        },
+        {
+          "n": 2,
+          "title": "The Present Moment",
+          "pages": [
+            56,
+            90
+          ],
+          "recall": [
+            {
+              "t": "mcq",
+              "q": "From a neuroscience view, the author says \"mind\" is:",
+              "o": [
+                "The soul",
+                "The brain in action",
+                "Only the conscious thoughts",
+                "The heart's electrical field"
+              ],
+              "a": 1,
+              "why": "When neurological tissue is activated, it creates mind."
+            },
+            {
+              "t": "mcq",
+              "q": "What does he say happens to neurons that fire together?",
+              "o": [
+                "They tire out",
+                "They become more wired together",
+                "They disconnect",
+                "They stop learning"
+              ],
+              "a": 1,
+              "why": "Repeating a thought, choice, behavior or emotion makes those neural connections stronger."
+            },
+            {
+              "t": "fill",
+              "q": "The author calls emotions the chemical ____ from past experiences.",
+              "a": [
+                "residue",
+                "feedback"
+              ],
+              "why": "Strong emotion makes an experience leave a lasting impression, which is how long-term memories form."
+            }
+          ],
+          "explain": {
+            "t": "w",
+            "k": "explain",
+            "q": "Explain how repeating the same thought or emotion makes your reactions more automatic.",
+            "pts": [
+              "Repeated activity strengthens the same neural connections",
+              "The brain becomes a record of the past",
+              "Strong emotion makes the pattern stick",
+              "Your reactions become predictable",
+              "Uses your own words, not the book's phrasing"
+            ]
+          },
+          "spot": {
+            "t": "w",
+            "k": "spot",
+            "q": "Pick one thought or emotion you repeat almost daily (a worry, an irritation, self-criticism). Describe the trigger, the thought, how it feels in your body, and what you usually do next.",
+            "pts": [
+              "Names the repeated thought or emotion",
+              "Names the trigger",
+              "Describes the body feeling and the usual next action",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "You catch yourself starting that familiar thought. Choose a specific way to interrupt it and decide how long you will practice it this week.",
+            "pts": [
+              "Names a specific interruption (stop, feel your feet, breathe, look around)",
+              "Sets a clear amount of practice (times per day or days)",
+              "Says how you will measure whether it is working",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "Each time the familiar thought or emotion starts today, stop and return to the present moment (feel your feet, breathe, look around). Count how many times.",
+          "claim": {
+            "t": "w",
+            "k": "claim",
+            "q": "The author says that when you stop feeling your familiar stress emotions, you change the genetic program of your body. Separate what is widely accepted in neuroscience (repeated activity strengthens connections) from the bigger claims, and say how you would test the bigger claim.",
+            "pts": [
+              "Names the part that is widely accepted (repetition strengthens connections)",
+              "Names the bigger claim (changing genes by changing emotions)",
+              "Describes a fair test (measure something before and after, compare with a group that did not practice)",
+              "Says plainly whether you accept it, partly accept it, or want more proof"
+            ],
+            "muscle": "critical"
+          }
+        },
+        {
+          "n": 3,
+          "title": "Tuning In to New Potentials in the Quantum",
+          "pages": [
+            91,
+            116
+          ],
+          "recall": [
+            {
+              "t": "mcq",
+              "q": "How does the author say you can experience the quantum field?",
+              "o": [
+                "With your senses",
+                "With your awareness, not your senses",
+                "By thinking harder",
+                "Only in dreams"
+              ],
+              "a": 1,
+              "why": "He says you have no senses there, only awareness."
+            },
+            {
+              "t": "mcq",
+              "q": "How does the chapter's meditation tell you to finish?",
+              "o": [
+                "Go straight back to your to-do list",
+                "Get up as though your future has already happened",
+                "Sleep for an hour",
+                "Repeat it immediately"
+              ],
+              "a": 1,
+              "why": "After surrendering and blessing, you return and act as if it has already happened."
+            },
+            {
+              "t": "fill",
+              "q": "The author describes the quantum field as an invisible field of energy and ____.",
+              "a": [
+                "information"
+              ],
+              "why": "He says all frequency carries information."
+            }
+          ],
+          "explain": {
+            "t": "w",
+            "k": "explain",
+            "q": "In your own words, describe the steps of the chapter's meditation.",
+            "pts": [
+              "Remember the future you intend (your letter)",
+              "Pay attention to the field and feel that future with elevated emotion",
+              "Mentally rehearse it, then surrender it",
+              "End by acting as though it has already happened",
+              "Uses your own words, not the book's phrasing"
+            ]
+          },
+          "spot": {
+            "t": "w",
+            "k": "spot",
+            "q": "Name one future you want. What two or more elevated emotions would you feel living it, and how do you honestly feel about it today?",
+            "pts": [
+              "Names a specific future",
+              "Names at least two emotions",
+              "Compares them honestly with how you feel today",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "When and where will you do a 10-minute quiet practice this week, and what is most likely to stop you? Decide time, place, and a plan for the obstacle.",
+            "pts": [
+              "Names a specific time and place",
+              "Names the likely obstacle",
+              "Has a plan for it",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "Do a 10-minute sitting practice: breathe slowly, think of the future you want, feel the emotion of it, then stop and take one real action as if it were already on its way.",
+          "claim": {
+            "t": "w",
+            "k": "claim",
+            "q": "To argue for an organizing intelligence, the author asks: after an explosion, is there order or disorder? Write what that argument shows, what it does not show, and what a scientific test of his bigger claim might look like.",
+            "pts": [
+              "Describes the argument fairly (the order after the Big Bang)",
+              "Notes that it is an analogy, not a test",
+              "Describes what a scientific test would need (a measurable prediction that could be wrong)",
+              "Says plainly whether you accept it, partly accept it, or want more proof"
+            ],
+            "muscle": "critical"
+          }
+        },
+        {
+          "n": 4,
+          "title": "Blessing of the Energy Centers",
+          "pages": [
+            117,
+            145
+          ],
+          "recall": [
+            {
+              "t": "mcq",
+              "q": "What share of the electromagnetic spectrum does the author say visible light makes up?",
+              "o": [
+                "About half",
+                "Less than 1 percent",
+                "About 20 percent",
+                "Nearly all of it"
+              ],
+              "a": 1,
+              "why": "He uses this to say we perceive only a very small part of reality."
+            },
+            {
+              "t": "mcq",
+              "q": "In the meditation, where is the eighth energy center?",
+              "o": [
+                "At the base of the spine",
+                "About 16 inches above your head",
+                "In the center of the chest",
+                "Behind the eyes"
+              ],
+              "a": 1,
+              "why": "You bless it with gratitude, which he calls the ultimate state of receivership."
+            },
+            {
+              "t": "fill",
+              "q": "He calls gratitude the ultimate state of ____.",
+              "a": [
+                "receivership"
+              ],
+              "why": "It is the state in which, he says, the door to information opens."
+            }
+          ],
+          "explain": {
+            "t": "w",
+            "k": "explain",
+            "q": "The author uses radio waves to make a point. In your own words, what is the point?",
+            "pts": [
+              "Radio waves exist in the room even though you cannot see them",
+              "Visible light is a tiny part of what exists",
+              "So most of reality is not sensed directly",
+              "Uses your own words, not the book's phrasing"
+            ]
+          },
+          "spot": {
+            "t": "w",
+            "k": "spot",
+            "q": "Describe a moment this week when you felt gratitude or joy strongly. What triggered it and how did it feel in your body?",
+            "pts": [
+              "Describes a specific moment",
+              "Names the trigger",
+              "Describes the body feeling",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "Choose a daily 3-minute slot to deliberately bring up gratitude, love or joy. Decide the trigger (a person, a memory) and the time.",
+            "pts": [
+              "Names a specific trigger",
+              "Names a specific time",
+              "Says how you will remember to do it",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "Spend 5 minutes: sit quietly, bring your attention to your chest, and think of something real you are grateful for until you feel it in your body.",
+          "claim": {
+            "t": "w",
+            "k": "claim",
+            "q": "Radio waves and x-rays are real and measurable. The author uses them to argue that unseen energy centers also exist. Does the analogy prove it? Explain the difference.",
+            "pts": [
+              "Accepts that radio waves and x-rays are measurable",
+              "Notes the leap from them to energy centers",
+              "Says what would be needed (measurement others can repeat)",
+              "Says plainly whether you accept it, partly accept it, or want more proof"
+            ],
+            "muscle": "critical"
+          }
+        },
+        {
+          "n": 5,
+          "title": "Reconditioning the Body to a New Mind",
+          "pages": [
+            146,
+            177
+          ],
+          "recall": [
+            {
+              "t": "mcq",
+              "q": "What does the thinking-feeling loop do, according to the author?",
+              "o": [
+                "Frees you from the past",
+                "Keeps you anchored to your past",
+                "Improves your memory",
+                "Makes you more creative"
+              ],
+              "a": 1,
+              "why": "Thoughts drive feelings and feelings drive thoughts, which hardwires the same patterns."
+            },
+            {
+              "t": "mcq",
+              "q": "By your mid-30s, about what percent of who you are does he say is habituated?",
+              "o": [
+                "50 percent",
+                "75 percent",
+                "95 percent",
+                "10 percent"
+              ],
+              "a": 2,
+              "why": "He says it becomes a memorized set of automatic thoughts, emotions, habits and attitudes."
+            },
+            {
+              "t": "fill",
+              "q": "\"If you keep doing the same thing, you will keep creating the same ____.\"",
+              "a": [
+                "experience"
+              ],
+              "why": "His reason for trying a new technique."
+            }
+          ],
+          "explain": {
+            "t": "w",
+            "k": "explain",
+            "q": "Explain the thinking-feeling loop in your own words, with a short example from ordinary life.",
+            "pts": [
+              "Thoughts cause chemical signals and the body feels them",
+              "Those feelings cause more of the same thoughts",
+              "The loop hardwires a pattern",
+              "The body reacts as if the past is happening now",
+              "Uses your own words, not the book's phrasing"
+            ]
+          },
+          "spot": {
+            "t": "w",
+            "k": "spot",
+            "q": "Describe a trigger that always gives you the same emotional reaction (a tone of voice, criticism). Walk through the loop: thought, feeling, next thought, behavior.",
+            "pts": [
+              "Describes a real trigger",
+              "Names the thought, the feeling and the next behavior",
+              "Shows the loop repeating",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "Choose one pattern you will interrupt this week and decide what you will do instead.",
+            "pts": [
+              "Names the pattern",
+              "Names a specific replacement action",
+              "Says when you will practice it",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "Next time you feel the familiar reaction, name the loop, take three slow breaths, and choose a different action.",
+          "claim": {
+            "t": "w",
+            "k": "claim",
+            "q": "A precise number such as \"95 percent\" can still be unsupported. How would you check where that figure comes from, and what would you accept as good evidence?",
+            "pts": [
+              "Says to look for the original source of the number",
+              "Says what the number actually measures",
+              "Separates \"habits are a big part of behavior\" from a precise statistic",
+              "Says plainly whether you accept it, partly accept it, or want more proof"
+            ],
+            "muscle": "critical"
+          }
+        },
+        {
+          "n": 6,
+          "title": "Case Studies: Living Examples of Truth",
+          "pages": [
+            178,
+            188
+          ],
+          "recall": [
+            {
+              "t": "mcq",
+              "q": "Why does the author include case studies?",
+              "o": [
+                "To replace the science",
+                "Stories make the ideas more real and personal",
+                "To sell workshops",
+                "To warn readers"
+              ],
+              "a": 1,
+              "why": "He says hearing someone else's experience makes it feel possible."
+            },
+            {
+              "t": "mcq",
+              "q": "Which injury did the first case study describe?",
+              "o": [
+                "A broken arm",
+                "Two herniated discs (L4 and L5)",
+                "A torn knee",
+                "A concussion"
+              ],
+              "a": 1,
+              "why": "Ginny had two herniated lumbar discs after a car accident."
+            }
+          ],
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "A friend with a serious illness says a book's case study has convinced them to stop their treatment. What do you say to them? A book is not medical advice. Never change or stop medical treatment because of a book. Talk to your doctor first.",
+            "pts": [
+              "Shows care and does not mock their hope",
+              "Urges them to talk to their doctor before changing anything",
+              "Asks what evidence convinced them",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "Take one health claim from this book or anywhere else and look it up in a medical source (a hospital or health service site).",
+          "claim": {
+            "t": "w",
+            "k": "claim",
+            "q": "Pick one case study. Besides the author's explanation, what else could explain the result (treatment, time, natural recovery, expectation)? What kind of evidence would separate those explanations?",
+            "pts": [
+              "Names one specific case",
+              "Gives at least two other possible explanations",
+              "Names a kind of evidence that separates them (a controlled comparison, medical records)",
+              "Says plainly whether you accept it, partly accept it, or want more proof"
+            ],
+            "muscle": "critical"
+          },
+          "caution": "A book is not medical advice. Never change or stop medical treatment because of a book. Talk to your doctor first."
+        },
+        {
+          "n": 7,
+          "title": "Heart Intelligence",
+          "pages": [
+            189,
+            239
+          ],
+          "recall": [
+            {
+              "t": "mcq",
+              "q": "What did Descartes argue in the 17th century, according to the author?",
+              "o": [
+                "That the heart is the seat of the soul",
+                "That mind and body are two radically distinct substances",
+                "That the brain is a machine only",
+                "That emotions are illusions"
+              ],
+              "a": 1,
+              "why": "The author says this view led people to see the heart as just a pump."
+            },
+            {
+              "t": "mcq",
+              "q": "How often does he suggest a short heart practice during the day?",
+              "o": [
+                "Once a week",
+                "Four times a day, for a minute or two",
+                "Only at night",
+                "Every hour for ten minutes"
+              ],
+              "a": 1,
+              "why": "He suggests phone reminders so you can practice with your eyes open."
+            },
+            {
+              "t": "fill",
+              "q": "\"Start with ____ minutes and try to extend the time you practice every day.\"",
+              "a": [
+                "10",
+                "ten"
+              ],
+              "why": "The heart practice starts short and grows."
+            }
+          ],
+          "explain": {
+            "t": "w",
+            "k": "explain",
+            "q": "Describe the heart practice in your own words.",
+            "pts": [
+              "Place attention on the chest and heart",
+              "Breathe slowly in and out of the heart area",
+              "Bring up an elevated emotion",
+              "Send that energy out and pair it with an intention",
+              "Uses your own words, not the book's phrasing"
+            ]
+          },
+          "spot": {
+            "t": "w",
+            "k": "spot",
+            "q": "Notice when your heart rate changes with emotion today (anger, excitement, calm). Describe two moments and what you felt.",
+            "pts": [
+              "Describes two specific moments",
+              "Names the emotion in each",
+              "Notes what you felt in your body",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "Choose your four daily times for a 1 to 2 minute heart practice, and what cue will remind you at each time.",
+            "pts": [
+              "Names four specific times",
+              "Names a cue for each",
+              "Includes a plan for a missed reminder",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "Do the heart practice for 10 minutes: attention on your chest, slow breaths, an elevated emotion, then send it outward.",
+          "claim": {
+            "t": "w",
+            "k": "claim",
+            "q": "The chapter shows measured changes in heart rate variability, but also says the heart connects us to a unified field. Which part is measured, which part is a leap, and what would you need to see to accept the leap?",
+            "pts": [
+              "Names the measured part (heart rate variability changes)",
+              "Names the leap (the unified field)",
+              "Says what evidence would support the leap",
+              "Says plainly whether you accept it, partly accept it, or want more proof"
+            ],
+            "muscle": "critical"
+          }
+        },
+        {
+          "n": 8,
+          "title": "Mind Movies/Kaleidoscope",
+          "pages": [
+            240,
+            266
+          ],
+          "recall": [
+            {
+              "t": "mcq",
+              "q": "What does the author use the shingles commercial to show?",
+              "o": [
+                "That medicine is dangerous",
+                "Conditioning: strong emotion grabs attention and shapes response",
+                "That TV is useless",
+                "That actors are paid well"
+              ],
+              "a": 1,
+              "why": "The stronger the emotion, the more you lean in and pay attention."
+            },
+            {
+              "t": "mcq",
+              "q": "When does he suggest watching your Mind Movie?",
+              "o": [
+                "Once a week",
+                "Twice daily: when you wake up and before you sleep",
+                "Only at workshops",
+                "Only when stressed"
+              ],
+              "a": 1,
+              "why": "At least twice daily, ideally every day for a month."
+            },
+            {
+              "t": "fill",
+              "q": "He suggests watching the Mind Movie with the kaleidoscope every day for a ____.",
+              "a": [
+                "month"
+              ],
+              "why": "He also suggests a journal to record unexpected adventures."
+            }
+          ],
+          "explain": {
+            "t": "w",
+            "k": "explain",
+            "q": "Explain how the commercial in the chapter is designed to manipulate attention and emotion.",
+            "pts": [
+              "A shocking image changes your emotional state",
+              "The emotion pulls your attention to the screen",
+              "Repeated pairing conditions a response",
+              "Uses your own words, not the book's phrasing"
+            ]
+          },
+          "spot": {
+            "t": "w",
+            "k": "spot",
+            "q": "Find one advert, post or clip from this week that was designed to trigger a strong emotion. What was the stimulus, what emotion did it aim for, and what did it want you to do?",
+            "pts": [
+              "Describes a specific piece of media",
+              "Names the stimulus and the emotion",
+              "Names what it wanted you to do",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "Choose the 3 to 5 scenes of your own Mind Movie for one goal. For each scene, name the emotion and one real action that would match it.",
+            "pts": [
+              "Names one specific goal",
+              "Gives 3 to 5 concrete scenes",
+              "Pairs each scene with a real action",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "Make a simple version today: write 5 scenes of a future you want. Read them once in the morning and once before sleep, and take one real action from them.",
+          "claim": {
+            "t": "w",
+            "k": "claim",
+            "q": "The author says watching a Mind Movie programs your brain and signals new genes to change your body. Separate the plain part (repetition and attention shape what you notice) from the larger claim, and say how you would test the larger claim.",
+            "pts": [
+              "Names the plain part",
+              "Names the larger claim",
+              "Describes a fair test",
+              "Says plainly whether you accept it, partly accept it, or want more proof"
+            ],
+            "muscle": "critical"
+          }
+        },
+        {
+          "n": 9,
+          "title": "Walking Meditation",
+          "pages": [
+            267,
+            275
+          ],
+          "recall": [
+            {
+              "t": "mcq",
+              "q": "Which four meditation postures does the author name?",
+              "o": [
+                "Sitting, standing, walking, lying down",
+                "Sitting, kneeling, running, sleeping",
+                "Standing, jumping, walking, crawling",
+                "Sitting, lying, swimming, walking"
+              ],
+              "a": 0,
+              "why": "Each builds on the other."
+            },
+            {
+              "t": "mcq",
+              "q": "Why does he teach a walking meditation?",
+              "o": [
+                "To get exercise",
+                "To carry the elevated state through the day instead of falling back into old habits",
+                "To replace sitting practice",
+                "To meet people"
+              ],
+              "a": 1,
+              "why": "Otherwise the energy stays where you sat."
+            },
+            {
+              "t": "fill",
+              "q": "He suggests walking for about ____ minutes, then stopping to recalibrate.",
+              "a": [
+                "10",
+                "ten"
+              ],
+              "why": "Then you raise your energy again and repeat the cycle."
+            }
+          ],
+          "explain": {
+            "t": "w",
+            "k": "explain",
+            "q": "Why does the author say it matters to keep your state after a seated meditation?",
+            "pts": [
+              "Habits pull you back into old programs",
+              "The state fades if you do not carry it",
+              "Practicing while moving builds it into daily life",
+              "Uses your own words, not the book's phrasing"
+            ]
+          },
+          "spot": {
+            "t": "w",
+            "k": "spot",
+            "q": "Describe how a good morning of yours falls apart. What is the first trigger that drags you back to autopilot?",
+            "pts": [
+              "Describes a real morning",
+              "Names the first trigger",
+              "Names the autopilot reaction",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "Design a 10-minute purposeful walk: where, when, what you will focus on, and how you will end it.",
+            "pts": [
+              "Names place and time",
+              "Names a focus",
+              "Names how it ends and what you do next",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "Do a 10-minute purposeful walk: upright, slow, feeling the emotion of a goal. Afterwards, take one real action toward it.",
+          "claim": {
+            "t": "w",
+            "k": "claim",
+            "q": "The author says the state you reach in meditation can be carried through the day and change your future. Design a two-week test: what would you measure, how, and what would you compare it to?",
+            "pts": [
+              "Names something measurable (stress rating, sleep, mood, a behavior)",
+              "Takes a baseline first",
+              "Compares practice days with non-practice days",
+              "Says plainly whether you accept it, partly accept it, or want more proof"
+            ],
+            "muscle": "critical"
+          }
+        },
+        {
+          "n": 10,
+          "title": "Case Studies: Making It Real",
+          "pages": [
+            276,
+            280
+          ],
+          "recall": [
+            {
+              "t": "mcq",
+              "q": "In the first case study, what did the coins in Tim's Mind Movie come to symbolize?",
+              "o": [
+                "Wealth only",
+                "Worthiness to receive",
+                "A hobby",
+                "Travel"
+              ],
+              "a": 1,
+              "why": "Behind his fear he found unworthiness."
+            },
+            {
+              "t": "mcq",
+              "q": "What does Tim say the Latin root of \"affluence\" means?",
+              "o": [
+                "To fall down",
+                "To flow toward",
+                "To hold tight",
+                "To count"
+              ],
+              "a": 1,
+              "why": "He liked the idea of everything he wanted flowing toward him."
+            }
+          ],
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "A visualized scene asks you to feel worthy of success or money. Decide one real action that would match that feeling this week, and when you will do it.",
+            "pts": [
+              "Names a concrete action",
+              "Sets a day and time",
+              "Says what you will do if you feel resistance",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "Take one real action today toward something you have visualized (send a message, apply, practice a skill).",
+          "claim": {
+            "t": "w",
+            "k": "claim",
+            "q": "These stories describe people who changed their lives after daily practice. What would make you trust a story like this more or less, and what is the difference between a story and a result?",
+            "pts": [
+              "Names at least one thing that would raise trust (verification, measurement, many cases)",
+              "Names at least one thing that would lower trust (no verification, selection of the best stories)",
+              "Separates a story from a measured result",
+              "Says plainly whether you accept it, partly accept it, or want more proof"
+            ],
+            "muscle": "critical"
+          }
+        },
+        {
+          "n": 11,
+          "title": "Space-Time and Time-Space",
+          "pages": [
+            281,
+            318
+          ],
+          "recall": [
+            {
+              "t": "mcq",
+              "q": "In this chapter, how do we usually experience time?",
+              "o": [
+                "By watching a clock",
+                "By moving our bodies through space",
+                "By sleeping",
+                "By remembering"
+              ],
+              "a": 1,
+              "why": "His kitchen example: closing the gap between two points of consciousness takes time."
+            },
+            {
+              "t": "fill",
+              "q": "The chapter calls our three-dimensional universe \"space-____\" reality.",
+              "a": [
+                "time"
+              ],
+              "why": "He contrasts it with time-space."
+            },
+            {
+              "t": "mcq",
+              "q": "How long does he suggest staying in the unified state at the end of the meditation?",
+              "o": [
+                "About 10 to 20 minutes",
+                "30 seconds",
+                "Two hours",
+                "Until you fall asleep"
+              ],
+              "a": 0,
+              "why": "Then you bring your awareness back to a new body, environment and time."
+            }
+          ],
+          "explain": {
+            "t": "w",
+            "k": "explain",
+            "q": "Explain the kitchen example in your own words. What does it say about time?",
+            "pts": [
+              "A thought creates a vision of the goal",
+              "There is a gap between where you are and where you want to be",
+              "Closing the gap by moving through space takes time",
+              "Uses your own words, not the book's phrasing"
+            ]
+          },
+          "spot": {
+            "t": "w",
+            "k": "spot",
+            "q": "Think of a goal where the gap between where you are and where you want to be feels large. Describe the gap in specific steps and a time frame.",
+            "pts": [
+              "Names a specific goal",
+              "Names the gap in concrete steps",
+              "Names a time frame",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "Choose the first three steps that close that gap and set a date for each.",
+            "pts": [
+              "Gives three concrete steps",
+              "Gives a date for each",
+              "Puts them in a sensible order",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "Do step one of your gap plan today.",
+          "claim": {
+            "t": "w",
+            "k": "claim",
+            "q": "The author says another reality exists beyond the senses. A claim is more useful if it could be proven wrong. Write what result would make you doubt it.",
+            "pts": [
+              "States a result that would count against the claim",
+              "Shows the difference between a claim that can be tested and one that cannot",
+              "Says whether you accept, partly accept, or want more proof",
+              "Says plainly whether you accept it, partly accept it, or want more proof"
+            ],
+            "muscle": "critical"
+          }
+        },
+        {
+          "n": 12,
+          "title": "The Pineal Gland",
+          "pages": [
+            319,
+            354
+          ],
+          "recall": [
+            {
+              "t": "mcq",
+              "q": "Where does the author say to rest your attention to locate the pineal gland?",
+              "o": [
+                "Between the back of your throat and the back of your head",
+                "In your stomach",
+                "At your feet",
+                "On your forehead only"
+              ],
+              "a": 0,
+              "why": "You keep your attention there for about 5 to 10 minutes."
+            },
+            {
+              "t": "mcq",
+              "q": "How long does he suggest keeping your attention in that place?",
+              "o": [
+                "5 to 10 minutes",
+                "10 seconds",
+                "An hour",
+                "All day"
+              ],
+              "a": 0,
+              "why": "Then you sense the space around the gland and receive."
+            }
+          ],
+          "explain": {
+            "t": "w",
+            "k": "explain",
+            "q": "Describe the reasoning chain the author uses before he introduces the pineal gland.",
+            "pts": [
+              "People report vivid experiences with their eyes closed and senses off",
+              "So the brain and body must have a biological explanation",
+              "He proposes the pineal gland as part of that explanation",
+              "Uses your own words, not the book's phrasing"
+            ]
+          },
+          "spot": {
+            "t": "w",
+            "k": "spot",
+            "q": "Recall a time you felt a vivid inner experience (a daydream, music, prayer, a flow state). What triggered it and what was it like?",
+            "pts": [
+              "Describes a specific experience",
+              "Names the trigger",
+              "Describes what it felt like",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "Would you try the breathing technique in this chapter? Give two reasons for and two cautions. If you have a health condition, ask a doctor first, and stop if you feel dizzy.",
+            "pts": [
+              "Gives two reasons for",
+              "Gives two cautions",
+              "Makes a clear decision and mentions health caution",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "Spend 10 minutes in quiet attention with normal breathing. Notice thoughts and sensations without forcing anything.",
+          "claim": {
+            "t": "w",
+            "k": "claim",
+            "q": "The author proposes that the pineal gland makes special chemicals that cause mystical experiences. Explain the difference between a hypothesis and an established fact, and say what you would look for to test it.",
+            "pts": [
+              "Explains hypothesis versus established fact",
+              "Names this claim as a hypothesis",
+              "Names a test (measure the chemical, compare groups, repeat the result)",
+              "Says plainly whether you accept it, partly accept it, or want more proof"
+            ],
+            "muscle": "critical"
+          },
+          "caution": "A book is not medical advice. Never change or stop medical treatment because of a book. Talk to your doctor first."
+        },
+        {
+          "n": 13,
+          "title": "Project Coherence: Making a Better World",
+          "pages": [
+            355,
+            373
+          ],
+          "recall": [
+            {
+              "t": "mcq",
+              "q": "How many people joined the third global meditation, according to the author?",
+              "o": [
+                "About 430",
+                "More than 43,000",
+                "About 4",
+                "More than 4 million"
+              ],
+              "a": 1,
+              "why": "He says each event aims to create a stronger radiating influence of peace."
+            },
+            {
+              "t": "mcq",
+              "q": "What does he say the old consciousness is driven by?",
+              "o": [
+                "Survival emotions like hatred, fear and competition",
+                "Logic only",
+                "Curiosity",
+                "Generosity"
+              ],
+              "a": 0,
+              "why": "He says the illusion of separation divides people."
+            }
+          ],
+          "explain": {
+            "t": "w",
+            "k": "explain",
+            "q": "In your own words, what is Project Coherence and what idea is behind it?",
+            "pts": [
+              "Many people meditate at the same time",
+              "They aim to enter heart coherence together",
+              "The idea is that this could radiate peace",
+              "Uses your own words, not the book's phrasing"
+            ]
+          },
+          "spot": {
+            "t": "w",
+            "k": "spot",
+            "q": "Where in your daily life do you feel separate from other people (a group, a coworker, a family member)? What sits behind that?",
+            "pts": [
+              "Names a specific situation",
+              "Names a feeling or belief behind it",
+              "Shows how it affects your behavior",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "Choose one person or group and one small act of connection this week.",
+            "pts": [
+              "Names the person or group",
+              "Names the act",
+              "Sets a day",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "Do one act that creates connection (a call, a thank you, an offer to help).",
+          "claim": {
+            "t": "w",
+            "k": "claim",
+            "q": "The author suggests group meditation may reduce violence and increase peace. What would you need to test this fairly (a comparison group, a measurable outcome, repeating it, other explanations ruled out)?",
+            "pts": [
+              "Names a comparison or control",
+              "Names a measurable outcome",
+              "Names another explanation to rule out",
+              "Says plainly whether you accept it, partly accept it, or want more proof"
+            ],
+            "muscle": "critical"
+          }
+        },
+        {
+          "n": 14,
+          "title": "Case Studies: It Could Happen to You",
+          "pages": [
+            374,
+            389
+          ],
+          "recall": [
+            {
+              "t": "mcq",
+              "q": "What does the author say the people in these final case studies had in common?",
+              "o": [
+                "They forced the result",
+                "They set an intention and surrendered the outcome",
+                "They gave up",
+                "They took medication only"
+              ],
+              "a": 1,
+              "why": "He says none of them tried to make anything happen."
+            }
+          ],
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "Write your personal policy for using ideas from books like this. For example, practices that are safe may be worth trying, while medical decisions stay with your doctor. A book is not medical advice. Never change or stop medical treatment because of a book. Talk to your doctor first.",
+            "pts": [
+              "Names which kinds of ideas you will try",
+              "Names which kinds you will check or avoid",
+              "States that medical decisions stay with a doctor",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "Review your last 14 days of practice. What did you actually do, what can you measure (sleep, mood, stress rating), and what will you keep or drop?",
+          "claim": {
+            "t": "w",
+            "k": "claim",
+            "q": "Stories of sudden recovery are powerful. What must you check before treating them as evidence (the full medical history, other treatment, follow-up, how many similar people did not recover)?",
+            "pts": [
+              "Names at least two things to check",
+              "Notes that people who did not recover rarely tell their story",
+              "Says what you would accept as evidence",
+              "Says plainly whether you accept it, partly accept it, or want more proof"
+            ],
+            "muscle": "critical"
+          },
+          "caution": "A book is not medical advice. Never change or stop medical treatment because of a book. Talk to your doctor first."
+        }
+      ]
+    },
+    {
+      "id": "mf",
+      "title": "Manifest",
+      "muscle": "inner",
+      "match": "manifest",
+      "chapters": [
+        {
+          "n": 1,
+          "title": "Step 1: Be Clear in Your Vision",
+          "pages": [
+            50,
+            52
+          ],
+          "recall": [
+            {
+              "t": "mcq",
+              "q": "If you are unsure what you want, what does the summary suggest focusing on?",
+              "o": [
+                "Money",
+                "How you want your life to feel",
+                "What others want",
+                "Nothing"
+              ],
+              "a": 1,
+              "why": "Feelings can also be manifested."
+            },
+            {
+              "t": "mcq",
+              "q": "Which is called the most important question of the journey?",
+              "o": [
+                "Who do you want to become?",
+                "How much money do you want?",
+                "What do others think?",
+                "Where will you live?"
+              ],
+              "a": 0,
+              "why": "Visualizing your empowered self is central."
+            }
+          ],
+          "explain": {
+            "t": "w",
+            "k": "explain",
+            "q": "Explain in your own words why details and feelings matter when picturing what you want.",
+            "pts": [
+              "Knowing where you are heading is essential",
+              "Specific details sharpen the vision",
+              "The feeling of the goal is part of it",
+              "Uses your own words, not the book's phrasing"
+            ]
+          },
+          "spot": {
+            "t": "w",
+            "k": "spot",
+            "q": "Describe a moment from the last year when you felt fulfilled. Who were you with, what were you doing, and what does it say about what you want?",
+            "pts": [
+              "Describes a specific moment",
+              "Names who and what",
+              "Names a pattern about what you want",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "Choose one life area (love, career, home, experiences) to focus on first. Write the exact feeling you want and one concrete detail.",
+            "pts": [
+              "Names one area",
+              "Names the feeling",
+              "Names one concrete detail",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "Write your perfect day as a diary entry. Then pick one thing from it you can do today.",
+          "claim": {
+            "t": "w",
+            "k": "claim",
+            "q": "The summary says visualization is supported by neuroscience and that \"we attract what we feel.\" Treat them separately. How could you test whether visualizing alone, or visualizing plus a plan, works better for you?",
+            "pts": [
+              "Treats the two claims separately",
+              "Describes a fair comparison (visualize only versus visualize plus plan)",
+              "Names what you would measure",
+              "Says plainly whether you accept it, partly accept it, or want more proof"
+            ],
+            "muscle": "critical"
+          }
+        },
+        {
+          "n": 2,
+          "title": "Step 2: Remove Fear and Doubt",
+          "pages": [
+            53,
+            55
+          ],
+          "recall": [
+            {
+              "t": "mcq",
+              "q": "According to the summary, manifestation stems from:",
+              "o": [
+                "Luck",
+                "Subconscious beliefs about self-worth, not just conscious thoughts",
+                "Only hard work",
+                "Other people"
+              ],
+              "a": 1,
+              "why": "Low self-worth feeds fear and doubt."
+            },
+            {
+              "t": "mcq",
+              "q": "What does \"healing the wound, not the symptom\" mean?",
+              "o": [
+                "Ignore your triggers",
+                "Address the source of your reactions",
+                "Avoid all stress",
+                "Stop caring"
+              ],
+              "a": 1,
+              "why": "Triggers point to unresolved past experiences."
+            }
+          ],
+          "explain": {
+            "t": "w",
+            "k": "explain",
+            "q": "Explain how a past experience can make you overreact to something small today.",
+            "pts": [
+              "A trigger recalls an unresolved past experience",
+              "You react to the past, not only to the present",
+              "Awareness lets you notice and respond differently",
+              "Uses your own words, not the book's phrasing"
+            ]
+          },
+          "spot": {
+            "t": "w",
+            "k": "spot",
+            "q": "Recall a recent trigger. What was the incident, the emotion, a past experience it echoes, and a different response you could have chosen?",
+            "pts": [
+              "Describes the incident",
+              "Names the emotion and the past echo",
+              "Names a different response",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "Choose one way to practice self-validation this week (for example, noticing where you seek approval). Say where you will apply it.",
+            "pts": [
+              "Names the practice",
+              "Names a place or situation",
+              "Says how you will notice it working",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "Do the journaling exercise on one trigger today: incident, emotion, past echo, alternative response.",
+          "claim": {
+            "t": "w",
+            "k": "claim",
+            "q": "The summary notes critics who say outside factors and social pressure also shape what is possible, not just self-worth. Which view fits your situation better, and why?",
+            "pts": [
+              "States both views fairly",
+              "Gives a real example from life",
+              "Reaches a clear view",
+              "Says plainly whether you accept it, partly accept it, or want more proof"
+            ],
+            "muscle": "critical"
+          }
+        },
+        {
+          "n": 3,
+          "title": "Step 3: Align Your Behaviour",
+          "pages": [
+            56,
+            62
+          ],
+          "recall": [
+            {
+              "t": "mcq",
+              "q": "How many actionable changes does the commitment letter list?",
+              "o": [
+                "Three",
+                "Five",
+                "Ten",
+                "Twenty"
+              ],
+              "a": 2,
+              "why": "They align your current self with your future self."
+            },
+            {
+              "t": "mcq",
+              "q": "What does \"Think, then do\" encourage?",
+              "o": [
+                "More planning",
+                "Immediate action against procrastination",
+                "Waiting for a sign",
+                "Quitting"
+              ],
+              "a": 1,
+              "why": "It is about honoring your future self."
+            }
+          ],
+          "explain": {
+            "t": "w",
+            "k": "explain",
+            "q": "Explain why, in this step, intention without action is not enough.",
+            "pts": [
+              "Actions must match what you say you want",
+              "Staying in the comfort zone keeps you stuck",
+              "Habits shape the identity you build",
+              "Uses your own words, not the book's phrasing"
+            ]
+          },
+          "spot": {
+            "t": "w",
+            "k": "spot",
+            "q": "Which habit or label from your past identity is holding you back? Give a recent example.",
+            "pts": [
+              "Names a specific habit or label",
+              "Gives a recent example",
+              "Says what it costs you",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "Pick three changes for your own commitment letter and set a date for each.",
+            "pts": [
+              "Names three changes",
+              "Gives a date for each",
+              "Makes them concrete enough to check",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "Write your commitment letter (ten changes) and do the smallest one today.",
+          "claim": {
+            "t": "w",
+            "k": "claim",
+            "q": "The summary says only when intent and actions align can you create the reality you desire. Which part does the real work, the visualization or the action? How would you notice?",
+            "pts": [
+              "Takes a position",
+              "Gives a reason",
+              "Names how you would notice the difference",
+              "Says plainly whether you accept it, partly accept it, or want more proof"
+            ],
+            "muscle": "critical"
+          }
+        },
+        {
+          "n": 4,
+          "title": "Step 4: Overcome Tests from the Universe",
+          "pages": [
+            63,
+            65
+          ],
+          "recall": [
+            {
+              "t": "mcq",
+              "q": "Why does the summary say learning to say no matters?",
+              "o": [
+                "It annoys people",
+                "It preserves self-worth and energy",
+                "It makes you rich",
+                "It ends friendships"
+              ],
+              "a": 1,
+              "why": "Saying yes when you want to decline creates stress."
+            },
+            {
+              "t": "mcq",
+              "q": "How does the summary describe heartbreak?",
+              "o": [
+                "Always a failure",
+                "Painful but possibly transformative",
+                "Meaningless",
+                "Avoidable"
+              ],
+              "a": 1,
+              "why": "Releasing what no longer serves you is a powerful act."
+            }
+          ],
+          "explain": {
+            "t": "w",
+            "k": "explain",
+            "q": "Explain how you can reframe a challenge as a lesson instead of a punishment.",
+            "pts": [
+              "Look for what the challenge teaches",
+              "Do not take rejection personally",
+              "Redirect energy toward a new path",
+              "Uses your own words, not the book's phrasing"
+            ]
+          },
+          "spot": {
+            "t": "w",
+            "k": "spot",
+            "q": "List three places where you are settling (work, relationships, habits) and the belief behind each.",
+            "pts": [
+              "Names three places",
+              "Names a belief for each",
+              "Picks the most costly one",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "Pick one situation to say no to or stop accepting, and plan how you will say it.",
+            "pts": [
+              "Names the situation",
+              "Writes the words you will use",
+              "Plans for the reaction",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "Say one honest no today, or set one boundary.",
+          "claim": {
+            "t": "w",
+            "k": "claim",
+            "q": "The book calls obstacles \"tests from the universe.\" An alternative is that obstacles are just obstacles, and the value is in your response. Which view is more useful, and why?",
+            "pts": [
+              "States both views",
+              "Says which is more useful to you",
+              "Gives a reason",
+              "Says plainly whether you accept it, partly accept it, or want more proof"
+            ],
+            "muscle": "critical"
+          }
+        },
+        {
+          "n": 5,
+          "title": "Step 5: Embrace Gratitude",
+          "pages": [
+            66,
+            68
+          ],
+          "recall": [
+            {
+              "t": "mcq",
+              "q": "What phrase swap does the summary suggest?",
+              "o": [
+                "\"I have to\" becomes \"I get to\"",
+                "\"I can\" becomes \"I can't\"",
+                "\"Now\" becomes \"later\"",
+                "\"Yes\" becomes \"no\""
+              ],
+              "a": 0,
+              "why": "It makes everyday tasks feel like privileges."
+            },
+            {
+              "t": "mcq",
+              "q": "What does \"slow-drip dopamine\" mean?",
+              "o": [
+                "Rare extreme highs",
+                "Consistent small joys instead of fleeting highs",
+                "A medication",
+                "Sleeping late"
+              ],
+              "a": 1,
+              "why": "The author found joy in simple pleasures."
+            }
+          ],
+          "explain": {
+            "t": "w",
+            "k": "explain",
+            "q": "Explain why celebrating small daily wins matters, according to the summary.",
+            "pts": [
+              "It builds self-esteem and self-love",
+              "Progress is built from daily efforts",
+              "It keeps you from waiting only for big milestones",
+              "Uses your own words, not the book's phrasing"
+            ]
+          },
+          "spot": {
+            "t": "w",
+            "k": "spot",
+            "q": "Write three ordinary things from today you are grateful for, and what each does for you.",
+            "pts": [
+              "Names three specific things",
+              "Says what each does for you",
+              "Avoids vague answers",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "Choose a daily gratitude time and one person you will thank this week.",
+            "pts": [
+              "Names a time",
+              "Names a person",
+              "Plans what to say",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "Tell one person specifically what you appreciate about them today.",
+          "claim": {
+            "t": "w",
+            "k": "claim",
+            "q": "The summary says gratitude improves well-being and sleep, and also that it attracts abundance. Separate the two. Which one could you test in two weeks, and how?",
+            "pts": [
+              "Separates the two claims",
+              "Picks the testable one",
+              "Describes a simple test (a before and after rating)",
+              "Says plainly whether you accept it, partly accept it, or want more proof"
+            ],
+            "muscle": "critical"
+          }
+        },
+        {
+          "n": 6,
+          "title": "Step 6: Turn Envy into Inspiration",
+          "pages": [
+            69,
+            75
+          ],
+          "recall": [
+            {
+              "t": "mcq",
+              "q": "In which order does the summary suggest handling envy?",
+              "o": [
+                "Hide it, deny it, forget it",
+                "Acknowledge it, remove self-judgment, learn from it",
+                "Compete, win, brag",
+                "Ignore, complain, quit"
+              ],
+              "a": 1,
+              "why": "Then turn it into inspiration."
+            },
+            {
+              "t": "mcq",
+              "q": "What does the summary say envy comes from?",
+              "o": [
+                "A scarcity mindset",
+                "Too much success",
+                "Bad weather",
+                "Gratitude"
+              ],
+              "a": 0,
+              "why": "It reveals fears about worthiness."
+            }
+          ],
+          "explain": {
+            "t": "w",
+            "k": "explain",
+            "q": "Explain how envy can tell you something about what you want.",
+            "pts": [
+              "Envy points to something you value",
+              "It can reveal an insecurity",
+              "Learning from it turns it into direction",
+              "Uses your own words, not the book's phrasing"
+            ]
+          },
+          "spot": {
+            "t": "w",
+            "k": "spot",
+            "q": "Who do you envy right now? What exactly do you envy, and what does it say about what you want?",
+            "pts": [
+              "Names a person or thing",
+              "Names exactly what is envied",
+              "Says what it tells you",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "Turn that envy into a plan: one step you can take and one way to celebrate the other person's success.",
+            "pts": [
+              "Names one real step",
+              "Names one way to celebrate them",
+              "Sets a day",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "Sincerely congratulate someone whose success you envy, then take one step toward what you want.",
+          "claim": {
+            "t": "w",
+            "k": "claim",
+            "q": "The book labels emotions as \"low vibration\" and \"high vibration.\" What do you actually observe when you use those words? Restate the idea in plain, testable terms.",
+            "pts": [
+              "Explains what you observe in plain terms",
+              "Gives a plainer version of the claim",
+              "Says how someone could check it",
+              "Says plainly whether you accept it, partly accept it, or want more proof"
+            ],
+            "muscle": "critical"
+          }
+        },
+        {
+          "n": 7,
+          "title": "Step 7: Trust in the Universe",
+          "pages": [
+            76,
+            80
+          ],
+          "recall": [
+            {
+              "t": "mcq",
+              "q": "What does surrender mean in this step?",
+              "o": [
+                "Giving up on goals",
+                "Relinquishing control and accepting how things unfold",
+                "Waiting forever",
+                "Ignoring others"
+              ],
+              "a": 1,
+              "why": "Forcing outcomes is said to disrupt the flow."
+            },
+            {
+              "t": "mcq",
+              "q": "Which mantra does the summary give?",
+              "o": [
+                "\"I allow things to unfold as they are supposed to without expectation\"",
+                "\"I win every time\"",
+                "\"Nothing matters\"",
+                "\"I control everything\""
+              ],
+              "a": 0,
+              "why": "It helps release expectations."
+            }
+          ],
+          "explain": {
+            "t": "w",
+            "k": "explain",
+            "q": "Explain the difference between manifestation and control, according to the summary.",
+            "pts": [
+              "Manifestation is clarity of desire and aligned action",
+              "Control tries to force a specific outcome",
+              "Surrender releases the outcome, not the effort",
+              "Uses your own words, not the book's phrasing"
+            ]
+          },
+          "spot": {
+            "t": "w",
+            "k": "spot",
+            "q": "Recall a time you tried to control an outcome and it went worse, and a time you let go and it went better. Compare them.",
+            "pts": [
+              "Describes two specific times",
+              "Compares the results",
+              "Says what you learned",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "For one goal, write what you control (your actions) and what you release (the outcome).",
+            "pts": [
+              "Names one goal",
+              "Lists actions you control",
+              "Lists outcomes you release",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "Choose one goal. Do your action for the day, then deliberately let go of the outcome.",
+          "claim": {
+            "t": "w",
+            "k": "claim",
+            "q": "The book says forcing outcomes disrupts the flow. When is surrendering a good strategy, and when could it be an excuse for not acting? Compare with Step 3.",
+            "pts": [
+              "Names a case where letting go helps",
+              "Names a case where it becomes an excuse",
+              "Links to the action in Step 3",
+              "Says plainly whether you accept it, partly accept it, or want more proof"
+            ],
+            "muscle": "critical"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ts",
+      "title": "10 Strategies of Manipulation",
+      "muscle": "persuasion",
+      "match": "strateg|manipulation",
+      "chapters": [
+        {
+          "n": 1,
+          "title": "Strategies 1 to 5",
+          "pages": [
+            1,
+            2
+          ],
+          "recall": [
+            {
+              "t": "mcq",
+              "q": "What is the strategy of distraction?",
+              "o": [
+                "Giving people clear facts",
+                "Flooding people with distractions and trivial information to divert them from important issues",
+                "Asking people to vote",
+                "Shortening the news"
+              ],
+              "a": 1,
+              "why": "The list says it keeps the public busy with matters of no real importance."
+            },
+            {
+              "t": "mcq",
+              "q": "What is \"problem, reaction, solution\"?",
+              "o": [
+                "Solving problems before they start",
+                "Creating a problem to trigger a reaction, so people accept the solution you wanted",
+                "A scientific method",
+                "A school exercise"
+              ],
+              "a": 1,
+              "why": "The list says the public then asks for the measure that was wanted all along."
+            },
+            {
+              "t": "list",
+              "q": "Name the first five strategies on the list.",
+              "items": [
+                "distraction",
+                "problem reaction solution",
+                "gradual",
+                "deferring",
+                "treat the public like children"
+              ],
+              "minCorrect": 4,
+              "why": "1 distraction, 2 problem-reaction-solution, 3 gradual, 4 deferring, 5 go to the public as a little child."
+            },
+            {
+              "t": "fill",
+              "q": "The gradual strategy says an unacceptable change is accepted if it is applied ____.",
+              "a": [
+                "gradually",
+                "slowly"
+              ],
+              "why": "Small steps over years feel less shocking than one big change."
+            }
+          ],
+          "explain": {
+            "t": "w",
+            "k": "explain",
+            "q": "Explain the strategy of deferring in your own words.",
+            "pts": [
+              "A decision is presented as painful but necessary",
+              "It is applied later, not now",
+              "People accept a future sacrifice more easily and hope it will be avoided",
+              "Uses your own words, not the book's phrasing"
+            ]
+          },
+          "spot": {
+            "t": "w",
+            "k": "spot",
+            "q": "Find one example this week of any of these five tactics (a distraction, a crisis followed by a ready-made fix, a change introduced in small steps, a later sacrifice, or a childish tone). Describe it.",
+            "pts": [
+              "Describes a specific example",
+              "Names which strategy it is",
+              "Names what it wanted you to accept or do",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "Pick one habit that protects your attention from constant flooding (feeds, notifications) and write the rule.",
+            "pts": [
+              "Names the habit",
+              "Writes a rule that is easy to check",
+              "Says when you will start",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "For one day, notice every time something pulls your attention using emotion or urgency. Log three examples."
+        },
+        {
+          "n": 2,
+          "title": "Strategies 6 to 10",
+          "pages": [
+            2,
+            2
+          ],
+          "recall": [
+            {
+              "t": "mcq",
+              "q": "What does the list say strategy 6 does?",
+              "o": [
+                "Appeals to emotion to short-circuit rational analysis",
+                "Teaches logic",
+                "Reduces taxes",
+                "Lengthens speeches"
+              ],
+              "a": 0,
+              "why": "It uses emotion to bypass critical thinking."
+            },
+            {
+              "t": "mcq",
+              "q": "What effect does the list claim self-blame has?",
+              "o": [
+                "People blame themselves instead of the system, which can cause depression and inhibit action",
+                "People work harder",
+                "People feel proud",
+                "People ignore it"
+              ],
+              "a": 0,
+              "why": "Without action, the list says, there is no revolution."
+            },
+            {
+              "t": "list",
+              "q": "Name strategies 6 to 10.",
+              "items": [
+                "emotion over reflection",
+                "ignorance and mediocrity",
+                "complacent with mediocrity",
+                "self blame",
+                "know individuals better than they know themselves"
+              ],
+              "minCorrect": 4,
+              "why": "6 emotion over reflection, 7 ignorance and mediocrity, 8 complacency with mediocrity, 9 self-blame, 10 knowing individuals better than they know themselves."
+            }
+          ],
+          "explain": {
+            "t": "w",
+            "k": "explain",
+            "q": "Explain how the self-blame strategy works, according to the list.",
+            "pts": [
+              "People blame their own flaws for their misfortune",
+              "They do not question the system",
+              "Guilt and depression reduce action",
+              "Uses your own words, not the book's phrasing"
+            ]
+          },
+          "spot": {
+            "t": "w",
+            "k": "spot",
+            "q": "Find an advert or post that uses emotion to bypass thinking. Name the emotion and what it wanted you to do.",
+            "pts": [
+              "Describes a specific example",
+              "Names the emotion",
+              "Names the wanted action",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "Write a pause rule for when you are emotional (for example, wait 10 minutes before buying or sharing).",
+            "pts": [
+              "Names the situations",
+              "States the length of the pause",
+              "Says what you will do during the pause",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ]
+          },
+          "field": "Use your pause rule once today.",
+          "claim": {
+            "t": "w",
+            "k": "claim",
+            "q": "The list says \"the system\" knows people better than they know themselves. How would you test whether that is true for an advertiser or an app (for example, how well it predicts what you do)?",
+            "pts": [
+              "Names something to measure (predictions versus your actual choices)",
+              "Names a fair comparison (your own prediction versus the app's)",
+              "Says what result would make you doubt the claim",
+              "Says plainly whether you accept it, partly accept it, or want more proof"
+            ],
+            "muscle": "critical"
+          }
+        },
+        {
+          "n": 3,
+          "title": "Who Wrote This? A Source Check",
+          "pages": [
+            1,
+            2
+          ],
+          "recall": [
+            {
+              "t": "mcq",
+              "q": "This list is widely credited to Noam Chomsky. Who actually wrote it?",
+              "o": [
+                "Sylvain Timsit",
+                "Noam Chomsky",
+                "George Orwell",
+                "Edward Bernays"
+              ],
+              "a": 0,
+              "why": "It is often misattributed to Chomsky, who said he did not know where it came from.",
+              "muscle": "critical"
+            },
+            {
+              "t": "mcq",
+              "q": "What is the best first step when a list or quote is credited to a famous person?",
+              "o": [
+                "Share it quickly",
+                "Find the original source and check the author",
+                "Ask a friend",
+                "Ignore it"
+              ],
+              "a": 1,
+              "why": "A famous name makes a claim look more credible, so check it.",
+              "muscle": "critical"
+            }
+          ],
+          "explain": {
+            "t": "w",
+            "k": "explain",
+            "q": "Why does a wrong attribution matter, even if some of the ideas are useful?",
+            "pts": [
+              "A famous name borrows authority the author did not earn",
+              "It makes people accept the claims without checking",
+              "You cannot judge the author's evidence if you do not know the author",
+              "Uses your own words, not the book's phrasing"
+            ],
+            "muscle": "critical"
+          },
+          "spot": {
+            "t": "w",
+            "k": "spot",
+            "q": "Find a quote or list you have seen shared online with a famous name on it. Check it. Who first said or wrote it?",
+            "pts": [
+              "Names the quote or list",
+              "Describes what you checked",
+              "States what you found",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ],
+            "muscle": "critical"
+          },
+          "decide": {
+            "t": "w",
+            "k": "decide",
+            "q": "Write your own 3-step checklist to use before you believe or share anything credited to a famous person.",
+            "pts": [
+              "Has three clear steps",
+              "Includes finding the original source",
+              "Includes a rule for what to do when you cannot verify it",
+              "Uses one specific real situation from your own life, not a vague one",
+              "Ends with a concrete action you will actually take"
+            ],
+            "muscle": "critical"
+          },
+          "field": "Check one claim you see online today using your checklist.",
+          "claim": {
+            "t": "w",
+            "k": "claim",
+            "q": "The list quotes a document called \"Silent Weapons for Quiet Wars.\" Write how you would check whether that quote is real, who wrote it, and how reliable it is.",
+            "pts": [
+              "Searches the title and finds the earliest source",
+              "Checks who wrote it and where it was published",
+              "Decides how much to trust it, and treats unverified quotes as unverified",
+              "Says plainly whether you accept it, partly accept it, or want more proof"
+            ],
+            "muscle": "critical"
+          },
+          "muscle": "critical"
+        }
+      ]
+    }
+  ]
+}

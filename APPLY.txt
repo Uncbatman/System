@@ -1,0 +1,8 @@
+STRENGTH + MIND GYM, updated app
+1. Upload every file in this folder to the same paths in your GitHub repository.
+2. Keep public/ and tests/ together with README.md, TODO.md and APPLY.txt.
+3. The app starts on 1 Dec 2026. A saved app with a different start date asks once to begin the new cycle and saves the old state as a safety copy first.
+4. The Start fresh control has been removed. Use Program setup only to change the start date.
+5. Add the four PDFs to the Library: The Art of War, Becoming Supernatural, Manifest and 10 Strategies of Manipulation.
+6. After redeploying, open the app once online so the new service-worker cache installs.
+7. Export a JSON backup before deployment. Gemini keys are never exported or committed.
