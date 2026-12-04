@@ -382,7 +382,7 @@
   function answerTest(value) {
     const T = UI.test; if (!T || T.done || T.shown) return;
     const it = T.items[T.i].it, ok = isRight(it, value);
-    T.ok = ok; T.picked = it.t === 'mcq' ? Number(value : null; T.shown = true;
+    T.ok = ok; T.picked = it.t === 'mcq' ? Number(value) : null; T.shown = true;
     if (ok) T.right += 1;
     markAnswerToday();
   }
