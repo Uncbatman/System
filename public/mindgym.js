@@ -4,7 +4,7 @@
   'use strict';
   const INTERVALS = [1, 3, 7, 14, 30];          // spaced-review gaps in days, by box
   const XP = { read: 15, recall: 5, review: 2, written: 10, tick: 4, field: 40, chapter: 20, test: 30 };
-  const TEST_SIZE = 8, TEST_PASS = 0.7, TEST_LOCK_MS = 15 * 60 * 1000;   // pass mark, retry lock
+  const TEST_SIZE = 8, TEST_PASS = 0.7, TEST_LOCK_MS = 0;   // quizzes may be retried immediately
   const LINK_KEY = 'sys90_mindlib';              // device-local book link (PDFs never sync)
   const KEY_KEY = 'sys90_mindkey', MODEL_KEY = 'sys90_mindmodel';   // device-local only, never synced
   const MODELS_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
@@ -29,6 +29,8 @@
     if (!S.mind || typeof S.mind !== 'object') S.mind = { v: 1 };
     const m = S.mind;
     m.ledger = m.ledger || {}; m.ch = m.ch || {}; m.sr = m.sr || {}; m.tests = m.tests || {};
+    m.shelf = m.shelf || {}; m.shelf.active = Array.isArray(m.shelf.active) ? m.shelf.active.slice(0,3) : []; m.shelf.waiting = Array.isArray(m.shelf.waiting) ? m.shelf.waiting : []; m.shelf.reread = Array.isArray(m.shelf.reread) ? m.shelf.reread : [];
+    m.chapterLines = m.chapterLines || {};
     return m;
   }
   function markAnswerToday() {
@@ -45,6 +47,59 @@
   const bookOf = id => (DATA?.books || []).find(b => b.id === id);
   const chapterOf = (bid, n) => bookOf(bid)?.chapters.find(c => c.n === n);
   const cs = (bid, n) => { const m = mind(); return m.ch[`${bid}:${n}`] = m.ch[`${bid}:${n}`] || {}; };
+
+  function shelfState() {
+    const m = mind();
+    m.shelf = m.shelf || {};
+    m.shelf.activeIds = Array.isArray(m.shelf.activeIds) ? m.shelf.activeIds.slice(0, 3) : (Array.isArray(m.shelf.active) ? m.shelf.active.slice(0, 3) : []);
+    m.shelf.waitingIds = Array.isArray(m.shelf.waitingIds) ? m.shelf.waitingIds : (Array.isArray(m.shelf.waiting) ? m.shelf.waiting : []);
+    m.shelf.rereadIds = Array.isArray(m.shelf.rereadIds) ? m.shelf.rereadIds : (Array.isArray(m.shelf.reread) ? m.shelf.reread : []);
+    m.shelf.rereadingId = typeof m.shelf.rereadingId === 'string' ? m.shelf.rereadingId : '';
+    m.chapterLines = m.chapterLines || {};
+    return m.shelf;
+  }
+
+  function refreshShelf() {
+    const m = mind(), shelf = shelfState(), ids = (DATA?.books || []).map(b => b.id);
+    const valid = new Set(ids);
+    shelf.activeIds = shelf.activeIds.filter(id => valid.has(id)).slice(0, 3);
+    shelf.waitingIds = shelf.waitingIds.filter(id => valid.has(id));
+    shelf.rereadIds = shelf.rereadIds.filter(id => valid.has(id));
+    if (!shelf.activeIds.length && !shelf.waitingIds.length && !shelf.rereadIds.length) {
+      shelf.activeIds = ids.slice(0, 3);
+      shelf.waitingIds = ids.slice(3);
+    }
+    for (const bid of [...shelf.activeIds]) {
+      const b = bookOf(bid);
+      if (b && b.chapters.every(c => !!cs(bid, c.n).done) && !shelf.rereadIds.includes(bid)) {
+        shelf.activeIds = shelf.activeIds.filter(id => id !== bid);
+        shelf.rereadIds.push(bid);
+      }
+    }
+    while (shelf.activeIds.length < 3 && shelf.waitingIds.length) shelf.activeIds.push(shelf.waitingIds.shift());
+    shelf.rereadIds = [...new Set(shelf.rereadIds)];
+    m.updatedAt = Date.now();
+  }
+
+  function startReread(bid) {
+    const shelf = shelfState();
+    if (!shelf.rereadIds.includes(bid)) return false;
+    shelf.rereadingId = bid;
+    touch();
+    return true;
+  }
+
+  function saveReflection(bookId, chapter, line) {
+    const text = String(line || '').trim();
+    if (!text) return false;
+    const m = mind(), key = `${bookId}:${Number(chapter) || 0}`;
+    m.chapterLines[key] = m.chapterLines[key] || [];
+    m.chapterLines[key].push({ text, at: Date.now() });
+    m.updatedAt = Date.now();
+    if (api.markReflectionDone) api.markReflectionDone(bookId, chapter, text);
+    touch();
+    return true;
+  }
 
   /* ---------- XP: a ledger keyed by id, so nothing can be awarded twice ---------- */
   function award(id, xp, muscle, why) {
@@ -276,7 +331,6 @@
     if (ch.claim) steps.push({ k: 'claim', t: 'Claim check', done: !!st.claim?.pass });
     steps.push({ k: 'spot', t: 'Spot it', done: !!st.spot?.pass });
     steps.push({ k: 'decide', t: 'Decide', done: !!st.decide?.pass });
-    steps.push({ k: 'field', t: 'Field Test', done: !!st.done });
     let open = true;
     steps.forEach(s => { s.open = open; if (!s.done) open = false; });
     return steps;
@@ -288,9 +342,13 @@
   const tests = () => mind().tests;
   function testPool() {
     const out = [];
-    for (const b of DATA?.books || []) for (const c of b.chapters) {
-      if (!cs(b.id, c.n).done) continue;
-      c.recall.forEach((it, i) => out.push({ id: `${b.id}:${c.n}:r${i}`, chapter: c.title, it }));
+    const rereadingId = shelfState().rereadingId;
+    for (const b of DATA?.books || []) {
+      if (rereadingId && b.id !== rereadingId) continue;
+      for (const c of b.chapters) {
+        if (!cs(b.id, c.n).done) continue;
+        c.recall.forEach((it, i) => out.push({ id: `${b.id}:${c.n}:r${i}`, b, c, chapter: c.title, it }));
+      }
     }
     return out;
   }
@@ -315,31 +373,35 @@
     if (!testInfo(level).ready) return false;
     const t = tests()[level] = tests()[level] || {};
     t.attempt = (Number(t.attempt) || 0) + 1;
-    UI.test = { level: Number(level), items: pickItems(level, t.attempt), i: 0, right: 0, shown: false, picked: null, ok: false, done: null };
+    const reread = !!shelfState().rereadingId;
+    const size = reread ? Math.min(10, testPool().length) : TEST_SIZE;
+    UI.test = { level: Number(level), items: pickItems(level, t.attempt, size), i: 0, right: 0, shown: false, picked: null, ok: false, done: null, reread };
     UI.screen = 'test'; UI.fill = ''; touch();
     return true;
   }
   function answerTest(value) {
     const T = UI.test; if (!T || T.done || T.shown) return;
     const it = T.items[T.i].it, ok = isRight(it, value);
-    T.ok = ok; T.picked = it.t === 'mcq' ? Number(value) : null; T.shown = true;
+    T.ok = ok; T.picked = it.t === 'mcq' ? Number(value : null; T.shown = true;
     if (ok) T.right += 1;
     markAnswerToday();
   }
   function finishTest() {
     const T = UI.test, t = tests()[T.level] = tests()[T.level] || {};
-    const need = Math.max(1, Math.ceil(T.items.length * TEST_PASS)), pass = T.right >= need;
+    const need = Math.max(1, Math.ceil(T.items.length * (T.reread ? 0.8 : TEST_PASS))), pass = T.right >= need;
     t.best = Math.max(Number(t.best) || 0, T.right);
     t.at = Date.now();
     if (pass) {
       t.passedAt = Date.now(); t.lockUntil = 0;
       award(`lt:${T.level}`, XP.test, 'critical', `level ${T.level} test`);
-      api.toast(`Level ${T.level} test passed · +${XP.test} XP`);
+      const first = T.items[0] || null;
+      if (api.markQuizPassed) api.markQuizPassed({ reflectionPending: true, bookId: first?.b?.id || '', chapter: first?.c?.n || 0 });
+      api.toast(`Level ${T.level} test passed`);
     } else {
-      t.lockUntil = Date.now() + TEST_LOCK_MS;
-      api.toast(`Not passed: ${T.right} of ${T.items.length}. Retry opens in 15 minutes.`);
+      t.lockUntil = 0;
+      api.toast(`Not passed: ${T.right} of ${T.items.length}. Try again now.`);
     }
-    T.done = { pass, right: T.right, total: T.items.length, need };
+    T.done = { pass, right: T.right, total: T.items.length, need, bookId: pass ? (T.items[0]?.b?.id || '') : '', chapter: pass ? (T.items[0]?.c?.n || 0) : 0 };
     touch();
   }
   function advanceTest() {
@@ -352,32 +414,60 @@
   const bar = pct => `<div class="bar" style="margin:8px 0"><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></div>`;
 
   function homeView() {
-    const xp = totalXp(), g = barOf(xp, 50), due = dueItems(50).length;
-    let o = `<div class="pn mg"><div class="mg-k">SYSTEM · MIND GYM</div><div class="row sp"><div><div class="mg-lvl">Mind level ${g.L}</div><div class="sub">${xp} XP · ${g.next} to level ${g.L + 1}</div></div><div class="sub" style="text-align:right">Today +${todayXp()} XP<br>Streak ${streak()}</div></div>${bar(g.pct)}</div>`;
-    if (loadError) return o + `<div class="pn bn">${esc(loadError)}</div>`;
-    if (!DATA) return o + `<div class="pn"><div class="sub">Loading questions…</div></div>`;
-    let continueButtons = '';
-    for (const b of DATA.books) {
-      const nc = nextChapter(b.id);
-      if (nc) continueButtons += `<button class="t" data-mg="chapter" data-b="${esc(b.id)}" data-n="${nc.n}"><span class="bx"></span><span class="tt">Continue: ${esc(nc.title)}<br><span class="tg">${esc(b.title)} · pages ${nc.pages[0]}–${nc.pages[1]} · ${esc(muscleName(b.muscle))}</span></span></button>`;
+    refreshShelf();
+    const key = dayKey(), training = (mind().training ||= {})[key] || {};
+    const readingDone = !!training.readingDone, quizDone = !!training.quizPassed;
+    const shelf = shelfState();
+    let o = `<div class="pn"><div class="mg-k">MIND GYM</div><h1>Today's training</h1></div>`;
+    o += `<div class="pn"><h2>1. Read · 30 minutes</h2><div class="sub">${readingDone ? 'Reading complete.' : 'Read from your bookshelf for 30 minutes.'}</div>${readingDone ? '' : `<button class="b" data-mg="reading-start">Start 30 minutes</button><button class="b" data-mg="reading-finish" style="margin-left:8px">Finish</button>`}</div>`;
+    o += `<div class="pn"><h2>2. Chapter quiz</h2><div class="sub">${quizDone ? 'Quiz complete.' : 'A mix of written and multiple-choice questions.'}</div>${quizDone ? '' : `<button class="b" data-mg="quiz-start">Start quiz</button>`}</div>`;
+
+    const activeBio = shelf.activeIds.some(id => bookOf(id)?.kind === 'biography');
+    o += `<div class="pn"><div class="row sp"><h2>Bookshelf</h2><span class="sub">${shelf.activeIds.length} of 3 active</span></div>`;
+    o += `<h3>Active</h3>`;
+    if (!activeBio) o += `<div class="sub" style="margin:8px 0;border:1px solid var(--ln);padding:10px">Add a biography</div>`;
+    for (const id of shelf.activeIds) {
+      const b = bookOf(id); if (!b) continue;
+      const finished = bookFinished(id);
+      o += `<div class="row sp" style="margin:8px 0"><div><strong>${esc(b.title)}</strong><div class="sub">${esc(b.kind || 'idea')} · ${finished ? 'finished' : 'active'}</div></div><button class="b" data-mg="book" data-b="${esc(id)}">Open</button></div>`;
     }
-    o += `<div class="pn"><h2>Today's session · about 30 min</h2><div class="sub" style="margin-bottom:10px">5 min review, 15 min reading, 10 min questions.</div>
-      <button class="t ${due ? '' : 'd'}" data-mg="review"><span class="bx">${due ? '' : '✓'}</span><span class="tt">Review old questions<br><span class="tg">${due ? due + ' due today' : 'Nothing due. Come back after you finish a recall set.'}</span></span></button>
-      ${continueButtons || '<div class="sub">All chapters complete.</div>'}</div>`;
-    o += levelTestPanel();
-    o += graderPanel();
-    o += `<div class="pn"><h2>Mind muscles</h2>`;
-    for (const m of DATA.muscles) {
-      const mx = totalXp(m.id), b = barOf(mx, 30), has = DATA.books.some(x => x.muscle === m.id);
-      o += `<div style="margin-bottom:12px"><div class="row sp"><strong>${esc(m.name)}</strong><span class="sub">${has ? `Lv ${b.L} · ${mx} XP` : 'No book loaded yet'}</span></div><div class="sub">${esc(m.blurb)}</div>${has ? bar(b.pct) : ''}</div>`;
+    if (shelf.waitingIds.length) {
+      o += `<h3>Waiting</h3>`;
+      for (const id of shelf.waitingIds) {
+        const b = bookOf(id); if (!b) continue;
+        o += `<div class="row sp" style="margin:8px 0"><div><strong>${esc(b.title)}</strong><div class="sub">Waiting for an active slot</div></div><button class="b" data-mg="book" data-b="${esc(id)}">Open</button></div>`;
+      }
     }
-    o += `</div><div class="pn"><h2>Books</h2>`;
-    for (const b of DATA.books) {
-      const doneN = b.chapters.filter(c => cs(b.id, c.n).done).length;
-      o += `<div class="row sp"><div><strong>${esc(b.title)}</strong><div class="sub">${doneN} of ${b.chapters.length} chapters · ${esc(muscleName(b.muscle))}</div></div><button class="b" data-mg="chapters" data-b="${esc(b.id)}">Open</button></div>${bar(doneN / b.chapters.length * 100)}`;
+    if (shelf.rereadIds.length) {
+      o += `<h3>Reread</h3>`;
+      for (const id of shelf.rereadIds) {
+        const b = bookOf(id); if (!b) continue;
+        o += `<div class="row sp" style="margin:8px 0"><div><strong>${esc(b.title)}</strong><div class="sub">Finished · can reread anytime</div></div><button class="b" data-mg="reread" data-b="${esc(id)}">Reread</button></div>`;
+      }
     }
-    return o + `</div>`;
+    o += `<div class="row" style="margin-top:10px"><button class="b" data-at="new">Add PDF</button></div></div>`;
+    o += `<div class="pn"><button class="b" data-mg="signin">Sign in with Google</button><div class="sub" style="margin-top:6px">Progress saves quietly in the background.</div></div>`;
+    return o;
   }
+
+  function bookView() {
+    refreshShelf();
+    const b = bookOf(UI.book);
+    if (!b) return homeView();
+    const refs = [];
+    for (const [key, rows] of Object.entries(mind().chapterLines || {})) {
+      if (key.startsWith(`${b.id}:`) && Array.isArray(rows)) {
+        const chapter = Number(key.split(':')[1]) || 0;
+        rows.forEach(row => refs.push({ chapter, text: row.text }));
+      }
+    }
+    let o = `<div class="pn"><div class="row sp"><h1>${esc(b.title)}</h1><button class="b" data-mg="home">Back</button></div><div class="sub">${esc(b.kind || 'idea')} · ${bookFinished(b.id) ? 'Finished' : 'In progress'}</div></div>`;
+    o += `<div class="pn"><h2>What I will do differently</h2>`;
+    o += refs.length ? refs.map(r => `<div style="margin:8px 0"><div class="sub">Chapter ${r.chapter}</div><div>${esc(r.text)}</div></div>`).join('') : '<div class="sub">No lines yet.</div>';
+    o += `</div>`;
+    return o;
+  }
+
   const muscleName = id => (DATA?.muscles || []).find(m => m.id === id)?.name || id;
 
   function chaptersView() {
@@ -515,8 +605,8 @@
       const d = T.done;
       o += `<div class="pn bn ${d.pass ? 'ok' : ''}"><h2>${d.pass ? 'Passed' : 'Not passed'}</h2><div class="sub">${d.right} of ${d.total} correct · needed ${d.need}</div>`;
       o += d.pass
-        ? `<div class="row" style="margin-top:10px"><button class="b" data-mg="thome">Done</button></div>`
-        : `<div class="sub" style="margin-top:8px">The retry uses different questions and opens in 15 minutes.</div><div class="row" style="margin-top:10px"><button class="b" data-mg="thome">Back</button></div>`;
+        ? `<div class="pn"><h2>What will I do differently because of this?</h2><textarea id="mgreflection" class="mg-ta" rows="3" maxlength="280" placeholder="Write one line"></textarea><div class="row" style="margin-top:10px"><button class="b" data-mg="reflection-save" data-b="${esc(d.bookId)}" data-n="${d.chapter}">Save line</button></div></div>`
+        : `<div class="sub" style="margin-top:8px">The retry uses different questions and is ready now.</div><div class="row" style="margin-top:10px"><button class="b" data-mg="test" data-l="${T.level}">Try again</button><button class="b" style="background:none;color:var(--dm);border:1px solid var(--ln)" data-mg="thome">Back</button></div>`;
       return o + '</div>';
     }
     const i = Math.min(T.i, T.items.length - 1), x = T.items[i], it = x.it;
@@ -531,6 +621,7 @@
   }
 
   function view() {
+    if (UI.screen === 'book') return bookView();
     if (UI.screen === 'chapters') return chaptersView();
     if (UI.screen === 'chapter') return chapterView();
     if (UI.screen === 'review') return reviewView();
@@ -544,7 +635,21 @@
   function click(b) {
     const D = b.dataset, a = D.mg, bid = D.b || UI.book;
     if (!api) return;
-    if (a === 'home') { UI.screen = 'home'; UI.review = null; UI.test = null; }
+    if (a === 'reading-start') { UI.readingStarted = Date.now(); api.render(); }
+    else if (a === 'reading-finish') {
+      if (!UI.readingStarted || Date.now() - UI.readingStarted < 30 * 60 * 1000) { api.toast('Read for 30 minutes before finishing'); return; }
+      if (api.markReadingDone) api.markReadingDone();
+    }
+    else if (a === 'quiz-start') { if (!startTest(Math.max(1, levelOf(totalXp(), 50)))) api.toast('Finish a chapter to unlock quiz questions'); }
+    else if (a === 'signin') { if (api.signIn) api.signIn(); }
+    else if (a === 'book') { UI.screen = 'book'; UI.book = bid; }
+    else if (a === 'reread') { if (startReread(bid)) { api.toast('Reread started'); UI.screen = 'home'; api.render(); } }
+    else if (a === 'reflection-save') {
+      const text = document.getElementById('mgreflection')?.value || '';
+      if (!saveReflection(D.b, Number(D.n), text)) { api.toast('Write one line before continuing'); return; }
+      api.toast('Line saved'); UI.screen = 'home'; api.render();
+    }
+    else if (a === 'home') { UI.screen = 'home'; UI.review = null; UI.test = null; }
     else if (a === 'chapters') { UI.screen = 'chapters'; UI.book = bid; UI.review = null; }
     else if (a === 'chapter') { UI.screen = 'chapter'; UI.book = bid; UI.n = Number(D.n); reset(); }
     else if (a === 'step') { const st = cs(UI.book, UI.n); UI.step = D.s; UI.idx = D.s === 'recall' ? firstOpen(st, chapterOf(UI.book, UI.n)) : 0; UI.picked = null; UI.ok = false; UI.shown = false; UI.ticks = []; UI.fill = ''; UI.grade = { busy: false, error: '', feedback: '', matched: null }; }
@@ -705,6 +810,7 @@
       return row?.answerIds ? Object.keys(row.answerIds).length : Math.max(0, Number(row?.answers) || 0);
     },
     markAnswerToday,
-    _test: { isRight, levelOf, barOf, schedule, norm, testPool, pickItems, testInfo, startTest, answerTest, advanceTest, submitWritten, currentTest: () => UI.test, nextTestLevel, TEST_LOCK_MS, TEST_PASS, parseGrade, gradeAnswer, connectKey, pickModel, graderKey, graderModel, graderPanel }
+    _test: { isRight, levelOf, barOf, schedule, norm, testPool, pickItems, testInfo, startTest, answerTest, advanceTest, submitWritten, currentTest: () => UI.test, nextTestLevel, TEST_LOCK_MS, TEST_PASS, parseGrade, gradeAnswer, connectKey, pickModel, graderKey, graderModel, graderPanel },
+    startQuiz: () => startTest(Math.max(1, levelOf(totalXp(), 50))),
   };
 })(typeof window !== 'undefined' ? window : globalThis);

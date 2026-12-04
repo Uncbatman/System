@@ -26,6 +26,7 @@
     {
       "id": "aow",
       "title": "The Art of War",
+      "kind": "idea",
       "muscle": "strategy",
       "match": "art.{0,3}of.{0,3}war",
       "chapters": [
@@ -1022,6 +1023,7 @@
     {
       "id": "bs",
       "title": "Becoming Supernatural",
+      "kind": "idea",
       "muscle": "inner",
       "match": "becoming.{0,3}supernatural",
       "chapters": [
@@ -1954,6 +1956,7 @@
             "q": "The author says another reality exists beyond the senses. A claim is more useful if it could be proven wrong. Write what result would make you doubt it.",
             "pts": [
               "States a result that would count against the claim",
+
               "Shows the difference between a claim that can be tested and one that cannot",
               "Says whether you accept, partly accept, or want more proof",
               "Says plainly whether you accept it, partly accept it, or want more proof"
@@ -2179,6 +2182,7 @@
     {
       "id": "mf",
       "title": "Manifest",
+      "kind": "idea",
       "muscle": "inner",
       "match": "manifest",
       "chapters": [
@@ -2287,13 +2291,9 @@
             {
               "t": "mcq",
               "q": "What does \"healing the wound, not the symptom\" mean?",
-              "o": [
-                "Ignore your triggers",
-                "Address the source of your reactions",
-                "Avoid all stress",
-                "Stop caring"
+              "a": [
+                "Address the source of your reactions"
               ],
-              "a": 1,
               "why": "Triggers point to unresolved past experiences."
             }
           ],
@@ -2761,6 +2761,7 @@
     {
       "id": "ts",
       "title": "10 Strategies of Manipulation",
+      "kind": "idea",
       "muscle": "persuasion",
       "match": "strateg|manipulation",
       "chapters": [
@@ -2801,7 +2802,7 @@
               "q": "Name the first five strategies on the list.",
               "items": [
                 "distraction",
-                "problem reaction solution",
+                "problem-reaction-solution",
                 "gradual",
                 "deferring",
                 "treat the public like children"

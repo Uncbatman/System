@@ -19,7 +19,7 @@ if(S.startDate!==CFG.startDate&&S.cycleMigrationChoice!=='confirmed'&&S.cycleMig
 START=parseStart(S.startDate);
 const fix=()=>{for(const k of['c','s','n','p','d','v','lib','rd','pu'])S[k]=S[k]||{};if(!Array.isArray(S.websites))S.websites=[]};fix();
 let U=null,SM='',tm,V='s',open=null,ed=null,W_SCREEN='list',W_SELECTED=null,W_FILTER=false,W_IMAGE=null,W_PREVIEW='',W_SAVING=false;
-let SYS=null,INTRO_ACTIVE=true,INTRO_TIMER=null;
+let SYS=undefined,INTRO_ACTIVE=true,INTRO_TIMER=null;
 const n=new Date(),dd=d=>new Date(START.getFullYear(),START.getMonth(),START.getDate()+d-1),dow=d=>dd(d).getDay();
 const currentDay=()=>Math.min(DAYS,Math.max(1,Math.floor((new Date(n.getFullYear(),n.getMonth(),n.getDate())-START)/864e5)+1));let today=currentDay(),sel=today;
 const rest=d=>(CFG.restWeekdays||[6]).includes(dow(d)),wd=d=>!rest(d);
@@ -142,278 +142,29 @@ function rv(b){if(b<0)return'';const a=b*7+1,z=Math.min(b*7+7,today);if(a>today)
  const R=(x,y)=>`<div class="row sp"><span>${x}</span><span>${y}</span></div>`;
  return`<div class="pn"><h2>${b==Math.floor((today-1)/7)?'This week':'Last week'} (days ${a} to ${z})</h2>${R('Days cleared',f+' of '+K)}${R('Strength workouts',w)}${R('Mind Gym days',mind)}</div>`}
 /* Quest, status, library and army rendering */
-function legacyStatusHtml(){const {s,t}=stats(),L=lv(t),dn=fd(),tt=TITLES.filter(x=>dn>=x[0]).pop();let w=0;
- for(let d=1;d<=DAYS;d++)if(done(d,'w'))w++;
- let o=`<div class="pn"><h1>[STATUS]</h1><div class="row sp" style="margin-top:10px"><div><div class="sub">Level</div><div class="big">${L}</div></div><div><div class="sub">Rank</div><div class="rk">${rk(L)}</div></div><div style="text-align:right"><div class="sub">Title</div><div>${tt?tt[1]:'Unawakened'}</div><div class="sub">Streak ${streak()} days</div></div></div><div class="bar" style="margin-top:10px"><i style="width:${pct(t)}%"></i></div><div class="sub">${t} XP</div></div><div class="pn"><h2>Stats</h2><div class="row sp"><span>Strength</span><span>Lv ${sl(s.w)}</span></div><div class="bar" style="margin:4px 0 10px"><i style="width:${(s.w%25)*4}%"></i></div><div class="row sp"><span>Intellect</span><span>Lv ${sl(s.m)}</span></div><div class="bar" style="margin:4px 0 10px"><i style="width:${(s.m%25)*4}%"></i></div></div><div class="pn"><h2>Totals</h2><div class="row sp"><span>Strength workouts</span><span>${w}</span></div><div class="row sp"><span>Mind XP</span><span>${Object.values(S.mind?.ledger||{}).reduce((n,e)=>n+(Number(e?.xp)||0),0)}</span></div></div>`;
- const b=Math.floor((today-1)/7);o+=rv(b)+rv(b-1);
- o+=`<div class="pn"><h2>Program setup</h2><div class="sub" style="margin-bottom:8px">Change the cycle start date. Day-numbered logs stay intact but their calendar dates move.</div><div class="row"><input id="programStart" type="date" value="${esc(S.startDate||CFG.startDate)}"><button class="b" id="saveStart">Save date</button></div></div><div class="pn"><h2>Progress backup</h2><div class="sub" style="margin-bottom:8px">Export or restore progress anytime. PDF files stay on this device and are not included in backups.</div><div class="row"><button class="b" id="exportBackup">Export JSON</button><button class="b" style="${gh}" id="importBackup">Import JSON/TXT</button></div><div class="row" style="margin-top:8px"><button class="b" style="${gh}" id="restoreSafety" ${localStorage.getItem('sys90_before_import')||localStorage.getItem('sys90_autosave')?'':'disabled'}>Restore last safety copy</button></div></div><div class="pn"><h2>Account</h2>${U?`<div class="sub">${esc(U.email)}</div><div class="sub" style="margin:4px 0 8px">${SM||'Signed in'}</div><div class="row"><button class="b" id="sv">Save progress</button><button class="b" id="so" style="${gh}">Sign out</button></div>`:`<div class="sub" style="margin-bottom:8px">Sign in online to sync. Activity tracking works offline and saves on this device.</div><button class="b" id="si">Sign in with Google</button><div class="sub" style="margin-top:6px">${SM}</div>`}</div><div class="pn"><h2>Book link</h2><div class="row"><input id="lk" type="url" placeholder="https://" value="${esc(S.link||'')}"><button class="b" id="sl">Save</button></div></div>`;
- return o;}
-
-function refreshSystemOverlay(){const host=document.getElementById('systemLayer');if(!host||!SYS)return;if(INTRO_ACTIVE){host.innerHTML=SystemDashboard.intro(SYS.introModel());return}const moment=SYS.currentMoment();host.innerHTML=moment?SystemDashboard.moment(moment):''}
-function skipIntro(){if(!INTRO_ACTIVE)return;INTRO_ACTIVE=false;clearTimeout(INTRO_TIMER);const host=document.getElementById('systemLayer'),cover=host&&host.firstElementChild;if(cover){cover.classList.add('system-leaving');INTRO_TIMER=setTimeout(()=>{if(!INTRO_ACTIVE){refreshSystemOverlay();render()}},240)}else render()}
-
-function mindReadingPagesToday(){
- let pages=0;
- for(const rows of Object.values(S.rd?.[today]||{})) pages+=Array.isArray(rows)?new Set(rows).size:0;
- return pages;
-}
-function mindAnswersToday(){
- return Math.max(0,Number(window.MindGym?.answeredToday?.())||Number(S.mind?.daily?.[new Date(todayIso()).toISOString().slice(0,10)]?.answers)||0);
-}
-function todayIso(){const d=dd(today);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
-function refreshMindDailyQuest(){
- const ready=!rest(today)&&mindReadingPagesToday()>=Number(CFG.mindReadingPagesPerDay||15)&&mindAnswersToday()>=Number(CFG.mindAnswersPerDay||5);
- S.d[today]=S.d[today]||{};
- if(ready&&!S.d[today].m){S.d[today].m=1;save()}
- if(!ready&&S.d[today].m){delete S.d[today].m;save()}
-}
-
 function render(){
  refreshMindDailyQuest();
- if(SYS)SYS.ensure();refreshSystemOverlay();
- document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==V));
- const A=document.getElementById('app'),{s,t}=stats(),L=lv(t),h=n.getHours();
- if(V=='q'){const d=sel;
-  if(rest(d)){A.innerHTML=hd(d)+`<div class="pn rest-note"><h2>REST DAY</h2><div class="sub">Recover. You’re on schedule.</div></div>`;return}
-  if(d==today&&full(d)&&!open){A.innerHTML=lvScreen(s,t,L);return}
-  let o=hd(d);
-  if(d!=today){o+=bn('Past day. View only, it can no longer be edited.');
-   if(!full(d)&&shields()>0)o+=`<button class="t" data-sh="${d}"><span class="tt"><span class="tg">STREAK SHIELD</span><br>Protect this day (${shields()} available)</span></button>`;
-   keys(d).forEach(k=>{const dn=done(d,k);if(ed&&ed.d==d&&ed.k==k){o+=editForm(d,k);return}o+=`<div class="t ${dn?'d':''}"><span class="bx">${dn?'&#10003;':''}</span><span class="tt"><span class="tg">${ST[k]}</span><br>${dn?sm(d,k)||'Done':txt(d,k)}</span></div>`+(dn&&(S.v[d]||{})[k]?`<button style="background:none;border:0;color:var(--bl);font:inherit;padding:2px 12px 10px" data-e="${k}">Correct numbers</button>`:'')});A.innerHTML=o;return}
-  if(!full(d)&&h>=19)o+=bn('[WARNING] Daily quest incomplete.');
-  if(penNeed(d)&&!S.p[d])o+=`<button class="t pen" data-p="${d}"><span class="bx"></span><span class="tt"><span class="tg">MISSED DAY</span><br>30 pushups owed.</span></button>`;
-  keys(d).forEach(k=>{o+=done(d,k)?doneRow(d,k):open==k?form(k):qb(k)});
-  A.innerHTML=o}
- if(V=='s'){const keep={},fid=document.activeElement&&document.activeElement.id;document.querySelectorAll('#app [data-system-field]').forEach(el=>{if(el.id)keep[el.id]=el.value});A.innerHTML=SystemDashboard.status(SYS.model(legacyStatusHtml()));for(const id in keep){const el=document.getElementById(id);if(el&&keep[id]!==''&&el.value!==keep[id])el.value=keep[id]}if(fid&&keep[fid]!==undefined){const el=document.getElementById(fid);if(el&&el.focus)el.focus()}return;}
- if(V=='m'){A.innerHTML=window.MindGym?MindGym.view():'';return}
- if(V=='wa'){A.innerHTML=SystemDashboard.army(S.websites,(on,level,kind)=>shadow(on,level,kind));return;}
- if(V=='b'){A.innerHTML=libView()}
- if(V=='w'){A.innerHTML=websitesView()}
- if(V=='d'){let o=`<div class="pn"><h1>[SHADOW ARMY]</h1><div class="sub" style="margin-bottom:8px">${fd()} shadows raised</div><div class="army">`;
-  for(let d=1;d<=DAYS;d++){const risen=d<=today&&!rest(d)&&full(d),level=risen?shadowLevel(d):1;
-   o+=`<button class="army-unit${risen?'':' unrisen'}" data-n="${d}" ${d>today?'disabled':''} title="Day ${d}${risen?', shadow level '+level:rest(d)?', rest day':', not yet arisen'}" aria-label="Day ${d}${risen?', shadow level '+level:', no shadow'}">${shadow(risen,level)}${risen?`<span>Lv ${level}</span>`:''}</button>`}
-  o+=`</div><div class="sub army-note">Daily shadows stay blue and grow with recorded quest XP. Purple is reserved for the Website Shadow Army.</div></div><div class="pn"><h2>Days</h2><div class="g">`;
-  for(let d=1;d<=DAYS;d++)o+=`<button class="c ${d>today?'lock':''} ${d==sel?'sel':''}" data-n="${d}" ${d>today?'disabled':''} aria-label="Day ${d}">${ring(d)}<span>${d}</span></button>`;
-  A.innerHTML=o+`</div><div class="sub" style="margin-top:8px">Tap a day to view it.</div></div>`}}
-// Local-first safety: progress exports omit the PDF files stored separately in IndexedDB.
-function backupPayload(){
- return{format:'system-daily-quest-backup',version:1,exportedAt:new Date().toISOString(),data:JSON.parse(JSON.stringify(S))}
+ const A=document.getElementById('app');
+ if(!A)return;
+ if(V==='m'){A.innerHTML=window.MindGym?MindGym.view():'<div class="pn"><h1>Mind Gym</h1></div>';return}
+ const key=todayIso(), training=(S.mind?.training||{})[key]||{};
+ const readingDone=!!training.readingDone,quizDone=!!training.quizPassed,workoutDone=rest(today)||!!done(today,'w');
+ const reflectionPending=!!training.reflectionPending;
+ let action;
+ if(reflectionPending)action=`<button class="t today-quest" data-home="mind-reflection"><span class="bx"></span><span class="tt"><span class="tg">One line before you continue</span><br>What will I do differently because of this?</span></button>`;
+ else if(!readingDone)action=`<button class="t today-quest" data-home="mind-reading"><span class="bx"></span><span class="tt"><span class="tg">Today's Mind Gym</span><br>30 minutes of reading</span></button>`;
+ else if(!quizDone)action=`<button class="t today-quest" data-home="mind-quiz"><span class="bx"></span><span class="tt"><span class="tg">Chapter quiz</span><br>Take today's quiz</span></button>`;
+ else if(!workoutDone)action=`<button class="t today-quest" data-home="workout"><span class="bx"></span><span class="tt"><span class="tg">Workout</span><br>Tap Done</span></button>`;
+ else action=`<div class="pn bn ok"><h1>Day complete</h1><div class="sub">Mind and body training are done for today.</div></div>`;
+ A.innerHTML=`<section class="pn today-head"><div class="row sp"><div><div class="today-kicker">TODAY</div><h1>Level ${level}</h1></div><div class="sub">Streak ${streakCount} days</div></div></section>${action}`;
 }
-function exportBackup(){
- try{
-  const blob=new Blob([JSON.stringify(backupPayload(),null,2)],{type:'application/json'});
-  const url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download=`daily-quest-backup-${S.startDate||CFG.startDate}.json`;a.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Backup downloaded')
- }catch(e){toast('Could not export backup')}
-}
-function saveSafetyCopy(){
- try{localStorage.setItem('sys90_before_import',JSON.stringify(backupPayload()));return true}
- catch(e){return false}
-}
-function validState(data){
- if(!data||typeof data!=='object'||!data.d||typeof data.d!=='object'||Array.isArray(data.d))return false;
- for(const k of['c','s','n','p','d','v','lib','rd'])if(data[k]!=null&&(typeof data[k]!=='object'||Array.isArray(data[k])))return false;
- return true
-}
-function restoreSafetyCopy(){
- try{
-  const raw=localStorage.getItem('sys90_before_import')||localStorage.getItem('sys90_autosave')||'null';
-  const backup=JSON.parse(raw);
-  if(!backup||!validState(backup.data)){toast('No valid safety copy is available');return}
-  if(!confirm('Restore the last local safety copy? Current progress will be replaced.'))return;
-  const retainedWebsites=Array.isArray(S.websites)?S.websites:[],retainedSystem=S.system,retainedMind=S.mind;S=backup.data;if(!Array.isArray(S.websites))S.websites=retainedWebsites;if(!S.system&&retainedSystem)S.system=retainedSystem;if(!S.mind&&retainedMind)S.mind=retainedMind;fix();S.startDate=S.startDate||CFG.startDate;
-  START=parseStart(S.startDate);today=currentDay();sel=today;if(SYS)SYS.reconcileRestoredState();save();render();toast('Safety copy restored')
- }catch(e){toast('Could not restore the safety copy')}
-}
-function parseTextActivities(text){
- let activeDay=today,ignoredCount=0;const rows=[],byKey=new Map(),ignored=[];
- const noteIgnored=line=>{ignoredCount++;if(ignored.length<3)ignored.push(line.slice(0,140))};
- const dateFromLine=line=>{
-  const iso=line.match(/\b(20\d{2})-(\d{1,2})-(\d{1,2})\b/);
-  if(iso){const parsed=new Date(+iso[1],+iso[2]-1,+iso[3]);return parsed.getFullYear()==+iso[1]&&parsed.getMonth()==+iso[2]-1&&parsed.getDate()==+iso[3]?parsed:null}
-  const months='Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?';
-  const first=line.match(new RegExp(`\\b(${months})\\s+(\\d{1,2}),?\\s+(20\\d{2})\\b`,'i'));
-  const second=line.match(new RegExp(`\\b(\\d{1,2})\\s+(${months})\\s+(20\\d{2})\\b`,'i'));
-  const day=first?+first[2]:second?+second[1]:0,monthName=first?first[1]:second&&second[2],year=first?+first[3]:second?+second[3]:0;
-  if(!monthName)return null;
-  const month=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(monthName.slice(0,3).toLowerCase());
-  const parsed=new Date(year,month,day);return month>=0&&parsed.getFullYear()==year&&parsed.getMonth()==month&&parsed.getDate()==day?parsed:null
- };
- const activityWords=/\b(mind|questions?|reviews?|workout|strength|exercise|training|gym|fitness|reps?|push[- ]?ups?|squats?)\b/i;
- for(const raw of String(text||'').split(/\r?\n/)){
-  const line=raw.trim();if(!line)continue;
-  const dayMatch=line.match(/\bday\s*#?\s*(\d{1,3})\b/i)||line.match(/^#?\s*(\d{1,3})\s*(?:\/\s*\d+|[.):\-])\s*/);
-  if(dayMatch)activeDay=+(dayMatch[1]||dayMatch[2]);
-  const date=dateFromLine(line);
-  if(date)activeDay=Math.floor((date-START)/864e5)+1;
-  if((dayMatch||date)&&!activityWords.test(line))continue;
-  if(/\[\s*\]|\b(?:missed|not done|incomplete|to-do|todo|planned|upcoming)\b/i.test(line)){noteIgnored(line);continue}
-  let key=null;
-  if(/\b(mind|questions?|reviews?)\b/i.test(line))key='m';
-  else if(/\b(workout|strength|exercise|training|gym|fitness|reps?|push[- ]?ups?|squats?)\b/i.test(line))key='w';
-  if(!key||activeDay<1||activeDay>DAYS||!keys(activeDay).includes(key)){noteIgnored(line);continue}
-  const values={},number=pattern=>{const match=line.match(pattern);return match?+(match[1]||match[2]).replace(/,/g,''):null};
-  if(key=='w'){
-   const reps=number(/\b(\d+)\s*(?:reps?|seconds?|secs?)\b/i);if(reps!==null)values.n=reps
-  }else if(key=='m'){
-   const answers=number(/\b(\d+)\s*(?:questions?|reviews?)\b/i);if(answers!==null)values.answers=answers
-  }
-  const id=activeDay+':'+key,prior=byKey.get(id);
-  if(prior){Object.assign(prior.values,values);prior.line+='; '+line}
-  else{const row={day:activeDay,key,line,values};byKey.set(id,row);rows.push(row)}
- }
- return{rows,ignored:ignoredCount,ignoredSamples:ignored}
-}
-async function importProgressFile(file){
- if(!file)return;
- if(file.size>2*1024*1024){toast('File is over the 2 MB safety limit');return}
- try{
-  const text=await file.text(),isText=/\.txt$/i.test(file.name),looksJson=/\.json$/i.test(file.name)||(isText&&/^(?:\{|\[)/.test(text.trim()));
-  if(!looksJson){
-   await PQ_READY;
-   const parsed=parseTextActivities(text);
-   if(!parsed.rows.length){toast('No recognizable completed activities found. Use day numbers or dates with activity names.');return}
-   const summary=parsed.rows.slice(0,10).map(row=>`Day ${row.day}: ${ST[row.key]} — ${row.line}`).join('\n');
-   const skipped=parsed.ignored?`\n\n${parsed.ignored} line(s) were ignored${parsed.ignoredSamples.length?': '+parsed.ignoredSamples.join(' | '):'.'}`:'';
-   const prompt=`Preview: ${parsed.rows.length} activity record(s) will be added to this device. Unmarked recognized activities count as completed; unchecked/planned, unrecognized, unscheduled, or persuasion rows without the required owner-message count are ignored.\n\n${summary}${parsed.rows.length>10?'\n…':''}${skipped}\n\nContinue?`;
-   if(!confirm(prompt))return;
-   if(!saveSafetyCopy()){toast('Could not save a safety copy; import cancelled');return}
-   for(const row of parsed.rows){
-    S.d[row.day]=S.d[row.day]||{};S.d[row.day][row.key]=1;
-    if(Object.keys(row.values).length){S.v[row.day]=S.v[row.day]||{};S.v[row.day][row.key]={...(S.v[row.day][row.key]||{}),...row.values}}
-    if(row.key==='m'){
-      S.mind=S.mind||{ledger:{},ch:{},sr:{},tests:{},daily:{}};
-      const iso=`${START.getFullYear()}-${String(START.getMonth()+1).padStart(2,'0')}-${String(START.getDate()+row.day-1).padStart(2,'0')}`;
-      S.mind.daily[iso]={answers:Number(row.values.answers)||0};
-    }
-   }
-   if(SYS){const levelBefore=SYS.level();for(const row of parsed.rows)SYS.recordImportedQuest(row.day,row.key);SYS.afterRealAction(levelBefore)}
-   save();render();toast(`Imported ${parsed.rows.length} activity record(s); previous data is recoverable`);return
-  }
-  const raw=JSON.parse(text),data=raw&&raw.data?raw.data:raw;
-  if(raw&&raw.format&&raw.format!='system-daily-quest-backup')throw Error('Unsupported backup format');
-  if(raw&&raw.version>1)throw Error('This backup was made by a newer app');
-  if(!validState(data))throw Error('The file does not contain a Daily Quest progress backup');
-  if(!confirm(`Restore this backup from ${raw.exportedAt||'an imported file'}? Current app progress will be replaced, but a local safety copy will be kept first. PDF files are not included.`))return;
-  if(!saveSafetyCopy()){toast('Could not save a safety copy; restore cancelled');return}
-  const retainedWebsites=Array.isArray(S.websites)?S.websites:[],retainedSystem=S.system,retainedMind=S.mind;S=data;if(!Array.isArray(S.websites))S.websites=retainedWebsites;if(!S.system&&retainedSystem)S.system=retainedSystem;if(!S.mind&&retainedMind)S.mind=retainedMind;fix();S.startDate=S.startDate||CFG.startDate;
-  START=parseStart(S.startDate);today=currentDay();sel=today;if(SYS)SYS.reconcileRestoredState();save();render();toast('Backup restored; previous data is recoverable')
- }catch(e){toast('Import failed: '+(e.message||'invalid file'))}
-}
-
-function complete(k){const d=today,g=i=>+(document.getElementById(i)||{}).value||0,v={};let bad=0;
- if(k=='w'){v.n=g('f1');bad=!v.n}
- if(k=='m'){V='m';render();return}
- if(bad){toast('Enter your numbers first');return}
- const l0=lv(stats().t);S.d[d]=S.d[d]||{};S.d[d][k]=1;(S.v[d]=S.v[d]||{})[k]=v;let crit=0;if(k!='b'&&Math.random()<.2){S.c[d+k]=1;crit=1}
- open=null;save();render();beep();const x=xp(d,k),l1=lv(stats().t);
- toast(l1>l0?'[LEVEL UP] You reached level '+l1+'.':crit?'[CRITICAL HIT] +'+x+' XP, double.':full(d)&&k!='a'?'[QUEST COMPLETE] Arise.':'+'+x+' XP '+ST[k],k)}
-document.addEventListener('click',e=>{if(INTRO_ACTIVE){skipIntro();return}const b=e.target.closest('button');if(!b)return;const D=b.dataset;
- if(D.v){V=D.v;open=null;ed=null;W_SCREEN='list';W_SELECTED=null;W_FILTER=false;if(SYS)SYS.clearForm();render();scrollTo(0,0);return}
- if(D.mg!==undefined){if(window.MindGym)MindGym.click(b);return}
- if(D.siteArmy!==undefined){V='wa';W_SCREEN='list';render();scrollTo(0,0);return}
- if(D.systemQuest!==undefined){V=D.systemQuest==='m'?'m':'q';sel=today;open=D.systemQuest==='m'?null:D.systemQuest;render();scrollTo(0,0);return}
- if(D.systemForm!==undefined){SYS.setForm(D.systemForm);return}
- if(D.systemLogSave!==undefined){if(SYS.saveForm(D.systemLogSave))toast('Real action recorded');return}
- if(D.systemLogCancel!==undefined){SYS.closeForm();return}
- if(D.lighterWeek!==undefined){SYS.chooseLighter(D.lighterWeek);return}
- if(D.gateIgnore!==undefined){SYS.ignoreGate();return}
- if(D.reportDismiss!==undefined){SYS.dismissReport();return}
- if(D.systemSound!==undefined){SYS.toggleSound();return}
- if(D.pushup!==undefined){SYS.logPushups(Number(D.pushup));return}
- if(D.momentClose!==undefined){SYS.closeMoment();return}
- if(D.siteAdd!==undefined){W_SCREEN='add';W_SELECTED=null;W_IMAGE=null;W_PREVIEW='';render();return}
- if(D.siteBack!==undefined){if(V==='wa'){V='w';W_SCREEN='list';W_SELECTED=null}else if(W_SCREEN==='detail'){W_SCREEN='list';W_SELECTED=null}else{W_SCREEN='list';W_IMAGE=null;W_PREVIEW=''}render();return}
- if(D.siteFilter!==undefined){W_FILTER=!W_FILTER;W_SCREEN='list';render();return}
- if(D.site){V='w';W_SELECTED=D.site;W_SCREEN='detail';W_FILTER=false;render();return}
- if(D.siteCamera!==undefined){document.getElementById('siteCamera').click();return}
- if(D.siteGallery!==undefined){document.getElementById('siteGallery').click();return}
- if(D.siteSave!==undefined){saveWebsite();return}
- if(D.siteStatus!==undefined){const site=(S.websites||[]).find(x=>x.id===W_SELECTED),index=+D.siteStatus;if(site&&index>=0&&index<WEBSITE_STATES.length){const oldStatus=site.status,at=new Date().toISOString();site.status=WEBSITE_STATES[index];site.peakStage=Math.max(Number(site.peakStage)||0,index+1);if(index>=1&&!site.sentAt)site.sentAt=at;if(index>=2&&!site.repliedAt)site.repliedAt=at;if(index>=3&&!site.soldAt)site.soldAt=at;site.updatedAt=at;if(SYS)SYS.onWebsiteStatus(site,oldStatus,site.status);else{save();render()}}return}
- if(D.siteNote!==undefined){const site=(S.websites||[]).find(x=>x.id===W_SELECTED);if(site){site.note=document.getElementById('siteNote').value.trim();site.updatedAt=new Date().toISOString();save();render();toast('Note saved')}return}
- if(D.n){sel=+D.n;ed=null;V='q';render();scrollTo(0,0);return}
- if((D.o||D.c||D.p||D.u)&&sel!=today){toast('Past days are locked');return}
- if(D.o){if(D.o==='m'){V='m';render();scrollTo(0,0);return}open=D.o;render();return}
- if(D.x){open=null;ed=null;render();return}
- if(D.e){ed={d:sel,k:D.e};render();return}
- if(D.sc){saveEdit(D.sc);return}
- if(D.ob){openBook(D.ob);return}
- if(D.at){attachId=D.at=='new'?null:D.at;document.getElementById('pf').click();return}
- if(D.rm){if(confirm('Remove this book from your Library?')){idbOp('del',D.rm).catch(()=>{});delete S.lib[D.rm];delete have[D.rm];save();render()}return}
- if(D.c){complete(D.c);return}
- if(D.u){const k=D.u,d=today;if(S.d[d]&&S.d[d][k]){delete S.d[d][k];delete (S.v[d]||{})[k];delete S.c[d+k];if(SYS)SYS.reopenQuest(k,d);save();toast('Quest reopened');render()}const m=b.closest('.msg');if(m)m.remove();return}
- if(D.p){S.p[D.p]=S.p[D.p]?0:1;save();render();return}
- if(D.sh){S.s[D.sh]=1;save();toast('[SHIELD] Streak protected.');render();return}
- if(b.id=='si'){if(navigator.onLine===false){SM='Go online to sign in; your activity is still saved on this device.';render();return}SM='Loading Google sign-in';render();import('./firebase-auth.js').then(()=>fb.signIn()).catch(x=>{SM='Sign-in failed: '+(x.code||x.message);render()});return}
- if(b.id=='so'){fb.out();return}
- if(b.id=='sv'){SM='Saving';render();sync();return}
- if(b.id=='sl'){S.link=document.getElementById('lk').value.trim();save();toast('Book link saved');render();return}if(b.id=='saveStart'){const value=document.getElementById('programStart').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(value)){toast('Choose a valid start date');return}if(!confirm('Changing the start date relabels all day-numbered activity records. Export a backup first. Continue?'))return;S.startDate=value;START=parseStart(value);today=currentDay();sel=today;save();render();toast('Program start date updated');return}if(b.id=='exportBackup'){exportBackup();return}if(b.id=='importBackup'){document.getElementById('backupfile').click();return}if(b.id=='restoreSafety'){restoreSafetyCopy();return}});
-
-const legacyCompleteForSystem=complete;complete=function(k){const day=today,wasDone=done(day,k),levelBefore=SYS?SYS.level():lv(stats().t);legacyCompleteForSystem(k);if(SYS&&!wasDone&&done(day,k)){SYS.recordQuest(k,day);SYS.afterRealAction(levelBefore)}};
-/* Local PDF library (PDF data stays in IndexedDB on this device) */
-const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('sysLib',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
-const idbOp=async(m,k,v)=>{const db=await idb();return new Promise((res,rej)=>{const s=db.transaction('f',m=='get'?'readonly':'readwrite').objectStore('f'),q=m=='get'?s.get(k):m=='put'?s.put(v,k):s.delete(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})};
-let have={},attachId=null,PDF=null,cur=1,zoom=1,bid=null,tmr=null,rt=null;
-async function refreshHave(){try{const db=await idb();await new Promise(r=>{const q=db.transaction('f').objectStore('f').getAllKeys();q.onsuccess=()=>{have={};q.result.forEach(k=>have[k]=1);r()};q.onerror=()=>r()})}catch(e){}}
-const rdToday=()=>Object.values(S.rd[today]||{}).reduce((a,x)=>a+x.length,0);
-const libView=()=>{const ids=Object.keys(S.lib);let o=`<div class="pn"><div class="row sp"><h1>[LIBRARY]</h1><button class="b" data-at="new">Add PDF</button></div><div class="sub" style="margin-top:6px">${rdToday()} pages read today. Reading credit also contributes to the Mind Gym daily quest.</div></div>`;
- if(!ids.length)o+=`<div class="pn"><div class="sub">No books yet. Tap Add PDF and choose a book from your phone. Books stay on this phone and work offline.</div></div>`;
- ids.forEach(id=>{const b=S.lib[id],pc=b.n?Math.round((b.m||0)/b.n*100):0;o+=`<div class="pn"><h2>${esc(b.t)}</h2><div class="sub">${b.n} pages. Furthest page ${b.m||0}.${have[id]?'':' Not on this phone yet.'}</div><div class="bar" style="margin:8px 0"><i style="width:${pc}%"></i></div><div class="row">${have[id]?`<button class="b" data-ob="${id}">${(b.m||0)>0?'Continue':'Start'}</button>`:`<button class="b" data-at="${id}">Add file</button>`}<button class="b" style="${gh}" data-rm="${id}">Remove</button></div></div>`});return o};
-async function ensurePdfjs(){if(window.pdfjsLib)return;await new Promise((res,rej)=>{const s=document.createElement('script');s.src='pdf.min.js';s.onload=res;s.onerror=rej;document.head.append(s)});pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js'}
-async function addFile(f){if(!f)return;if(!/\.pdf$/i.test(f.name)&&f.type!='application/pdf'){toast('Please choose a PDF file');return}
- try{toast('Adding book...');await ensurePdfjs();const buf=await f.arrayBuffer(),pd=await pdfjsLib.getDocument({data:buf.slice(0)}).promise,n=pd.numPages;pd.destroy();
-  const id=attachId||('b'+Date.now());S.lib[id]=S.lib[id]||{t:f.name.replace(/\.pdf$/i,''),p:1,m:0};S.lib[id].n=n;
-  await idbOp('put',id,buf);have[id]=1;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-  attachId=null;save();render();toast('Book added')}catch(e){toast('Could not open that PDF')}}
-async function openBook(id){try{await ensurePdfjs();const buf=await idbOp('get',id);if(!buf){have[id]=0;toast('File is not on this phone');render();return}PDF=await pdfjsLib.getDocument({data:buf.slice(0)}).promise;bid=id;cur=Math.min(Math.max(S.lib[id].p||1,1),PDF.numPages);zoom=1;viewer()}catch(e){toast('Could not open this book')}}
-function viewer(){const v=document.createElement('div');v.id='vw';v.style.cssText='position:fixed;inset:0;z-index:30;background:#05080f;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)';
- v.innerHTML=`<div class="row sp" style="padding:10px 14px;border-bottom:1px solid var(--ln)"><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(S.lib[bid].t)}</span><span id="vp" class="sub"></span><button class="b" id="vc">Close</button></div><div id="vs" style="flex:1;min-height:0;overflow:auto;padding:8px"><canvas id="vcv" style="display:block;margin:0 auto"></canvas></div><div class="row sp" style="padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--ln)"><button class="b" id="vb">Prev</button><button class="b" id="vzo" style="${gh}">-</button><input id="vj" type="number" min="1" style="width:72px;text-align:center"><button class="b" id="vzi" style="${gh}">+</button><button class="b" id="vn">Next</button></div>`;
- document.body.append(v);const q=id=>document.getElementById(id);
- q('vc').onclick=closeBook;q('vb').onclick=()=>go(cur-1);q('vn').onclick=()=>go(cur+1);
- q('vzi').onclick=()=>{zoom=Math.min(3,zoom+.25);draw()};q('vzo').onclick=()=>{zoom=Math.max(1,zoom-.25);draw()};q('vj').onchange=e=>go(+e.target.value||cur);
- let x0=0;const sc=q('vs');sc.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});sc.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x0;if(zoom==1&&Math.abs(dx)>70)go(cur+(dx<0?1:-1))});
- draw()}
-const go=p=>{if(!PDF||p<1||p>PDF.numPages)return;cur=p;draw()};
-async function draw(){clearTimeout(tmr);const pg=await PDF.getPage(cur),sc=document.getElementById('vs'),cv=document.getElementById('vcv');if(!cv)return;
- const w=sc.clientWidth-16,b=pg.getViewport({scale:1}),vp=pg.getViewport({scale:w/b.width*zoom}),dpr=Math.min(devicePixelRatio||1,2);
- if(rt)try{rt.cancel()}catch(e){}
- cv.width=vp.width*dpr;cv.height=vp.height*dpr;cv.style.width=vp.width+'px';cv.style.height=vp.height+'px';
- rt=pg.render({canvasContext:cv.getContext('2d'),viewport:vp,transform:[dpr,0,0,dpr,0,0]});rt.promise.catch(()=>{});
- document.getElementById('vp').textContent=cur+' / '+PDF.numPages;document.getElementById('vj').value=cur;
- const L=S.lib[bid];L.p=cur;if(cur>(L.m||0))L.m=cur;save();
- tmr=setTimeout(()=>{const r=S.rd[today]=S.rd[today]||{},a=r[bid]=r[bid]||[];if(!a.includes(cur)){a.push(cur);save()}},4000)}
-function closeBook(){clearTimeout(tmr);const v=document.getElementById('vw');if(v)v.remove();try{PDF.destroy()}catch(e){}PDF=null;render()}
-const editForm=(d,k)=>{const v=(S.v[d]||{})[k]||{},nt=(S.n[d]||{})[k]||'',i=(id,ph,val,ty)=>`<input id="${id}" ${ty?`type="text" maxlength="100"`:`type="number" inputmode="numeric" min="0"`} placeholder="${ph}" value="${esc(val)}">`;let f='';
- if(k=='w')f=i('f1','Total reps',v.n??'');
- return`<div class="pn"><h2>Correct ${ST[k]}, day ${d}</h2><div class="sub" style="margin-bottom:8px">Fix a wrong number. This cannot complete a missed quest.</div><div style="display:grid;gap:8px">${f}</div><div class="row" style="margin-top:10px"><button class="b" data-sc="${k}">Save changes</button><button class="b" style="${gh}" data-x="1">Cancel</button></div></div>`};
-function saveEdit(k){const d=ed.d,g=i=>+(document.getElementById(i)||{}).value||0,tx=i=>((document.getElementById(i)||{}).value||'').trim(),v={};
- if(k=='w')v.n=g('f1');
- (S.v[d]=S.v[d]||{})[k]=v;
- if(SYS)SYS.recordDailyValues(d,k);ed=null;save();render();toast('Numbers corrected')}
-document.addEventListener('change',e=>{if(e.target.id=='pf'){addFile(e.target.files[0]);e.target.value=''}if(e.target.id=='backupfile'){importProgressFile(e.target.files[0]);e.target.value=''}if(e.target.id==='siteCamera'||e.target.id==='siteGallery'){const file=e.target.files[0];if(file){W_IMAGE=file;W_PREVIEW=URL.createObjectURL(file);render()}e.target.value=''}});
-document.addEventListener('input',e=>{if(e.target.id==='siteUrl'||e.target.id==='siteName'){const saveButton=document.querySelector('[data-site-save]');if(saveButton)saveButton.disabled=!(websiteUrl(document.getElementById('siteUrl')?.value)&&document.getElementById('siteName')?.value.trim()&&W_IMAGE&&!W_SAVING)}});
-const PQ_READY=fetch(CFG.persuasionDataFile||'persuasion-quests.json').then(r=>{if(!r.ok)throw Error('quests unavailable');return r.json()}).then(x=>{PQ=x;render()}).catch(()=>{});
-const systemApi={
- config:CFG,state:()=>S,save,now:()=>Date.now(),today:()=>today,durationDays:DAYS,
- legacyXp:()=>stats().t,levelFromXp:lv,rankFromLevel:rk,
- requiredKeys:keys,isDone:done,dayDate:dd,weekday:dow,strengthDay:wd,isRest:rest,
- weekStartDay:day=>day-((dow(day)-Number(CFG.system?.workout?.weekStartDay||0)+7)%7),
- maxWorkoutsPerWeek:Number(CFG.system?.workout?.maxDaysExcludingSaturday)||6,
- noMissedQuestDay:day=>rest(day)||full(day),
- trialContext:()=>({today,dayFromTimestamp:value=>{const d=new Date(value);return Number.isNaN(d.getTime())?0:Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-START)/864e5)+1},weekday:dow,weekStartDay:day=>day-((dow(day)-Number(CFG.system?.workout?.weekStartDay||0)+7)%7),strengthDay:wd,maxWorkoutsPerWeek:Number(CFG.system?.workout?.maxDaysExcludingSaturday)||6,noMissedQuestDay:day=>rest(day)||full(day),dayEndAt:day=>{const d=dd(day+1);d.setMilliseconds(d.getMilliseconds()-1);return d.toISOString()}}),
- taskName:key=>ST[key]||String(key).toUpperCase(),taskDescription:(day,key)=>taskPreview(day,key),
- wasYesterdayMissed:()=>today>1&&!rest(today-1)&&!full(today-1),yesterdayMissedNames:()=>keys(today-1).filter(key=>!done(today-1,key)).map(key=>ST[key]||key).join(', ')||'a quest',
- streak:()=>streak(),xpProgress:progress=>pct(progress),xpToNext:progress=>Math.max(0,40*lv(progress)**2-progress),
- toast,shadow,render:()=>render(),
- recordMindEvent:event=>SYS?.recordMindEvent?.(event),
- milestoneEffects:kind=>{if(kind!=='level')return;try{navigator.vibrate?.(CFG.system?.levelUp?.vibrationMs||[35,30,80]);if(!S.system?.soundEnabled)return;const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;const ctx=new Audio(),osc=ctx.createOscillator(),gain=ctx.createGain();osc.frequency.value=Number(CFG.system?.levelUp?.soundHz)||660;gain.gain.value=.045;osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+(Number(CFG.system?.levelUp?.soundMs)||120)/1000)}catch{}}
-};
-SYS=window.SystemApp.create(systemApi);
-if(window.MindGym)MindGym.init({state:()=>S,save,render:()=>render(),toast,have:id=>!!have[id],openAt:(id,p)=>{if(S.lib[id])S.lib[id].p=p;openBook(id)},isActive:()=>V=='m'});
-refreshHave().then(()=>{if(V=='b')render()});
-function fit(){const w=innerWidth;document.body.style.zoom=(screen.width<700&&w>screen.width*1.2)?Math.min(3,w/480):1}
-fit();addEventListener('resize',fit);try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
-render();
-INTRO_TIMER=setTimeout(skipIntro,Number(CFG.system?.introDurationMs)||2000);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(window.MindGym)MindGym.init({state:()=>S,save,render:()=>render(),toast,have:id=>!!have[id],openAt:(id,p)=>{if(S.lib[id])S.lib[id].p=p;openBook(id)},isActive:()=>V=='m',
+ markReadingDone:()=>{S.mind=S.mind||{};S.mind.training=S.mind.training||{};S.mind.training[todayIso()]={...(S.mind.training[todayIso()]||{}),readingDone:true};save();render()},
+ markQuizPassed:detail=>{S.mind=S.mind||{};S.mind.training=S.mind.training||{};S.mind.training[todayIso()]={...(S.mind.training[todayIso()]||{}),quizPassed:true,reflectionPending:!!detail?.reflectionPending,reflectionBookId:detail?.bookId||'',reflectionChapter:detail?.chapter||0};save();render()},
+ markReflectionDone:(bookId,chapter,text)=>{S.mind=S.mind||{};S.mind.training=S.mind.training||{};S.mind.training[todayIso()]={...(S.mind.training[todayIso()]||{}),reflectionPending:false,reflectionBookId:'',reflectionChapter:0};save();render()},
+ signIn:()=>{if(navigator.onLine===false){toast('Go online to sign in');return}import('./firebase-auth.js').then(()=>fb.signIn()).catch(()=>toast('Could not open Google sign-in'))}
+});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+ if(D.home==='mind-reading'||D.home==='mind-quiz'||D.home==='mind-reflection'){V='m';render();scrollTo(0,0);return}
+ if(D.home==='workout'){S.d[today]=S.d[today]||{};S.d[today].w=1;save();render();return}
+});

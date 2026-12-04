@@ -1,0 +1,8 @@
+{
+  "books": [
+    { "id": "aow", "title": "The Art of War", "kind": "idea" },
+    { "id": "bs", "title": "Becoming Supernatural", "kind": "idea" },
+    { "id": "mf", "title": "Manifest", "kind": "idea" },
+    { "id": "ts", "title": "10 Strategies of Manipulation", "kind": "idea" }
+  ]
+}
